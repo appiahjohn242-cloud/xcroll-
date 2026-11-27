@@ -711,25 +711,8 @@ input:focus, textarea:focus { border-color: var(--lavender); }
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
   z-index: 40;
 }
-
-.nav-indicator {
-  position: absolute;
-  left: 8px;
-  top: 50%;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: var(--lavender);
-  box-shadow: 0 8px 20px rgba(184, 158, 255, 0.35);
-  transform: translate(0px, calc(-50% - 10px));
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-  z-index: 1;
-}
-
 .nav-item {
   position: relative;
-  z-index: 2;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -737,12 +720,18 @@ input:focus, textarea:focus { border-color: var(--lavender); }
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .nav-item.active {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--lavender);
   color: #0B0A10;
   transform: translateY(-10px);
+  box-shadow: 0 8px 20px rgba(184, 158, 255, 0.35);
 }
 
 .modal-backdrop {

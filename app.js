@@ -70,21 +70,12 @@
     }
   }
 
-  function positionNavIndicator(tabName) {
-    const indicator = $('#nav-indicator');
-    const activeBtn = $(`.nav-item[data-tab="${tabName}"]`);
-    if (!indicator || !activeBtn) return;
-    const offset = activeBtn.offsetLeft + (activeBtn.offsetWidth - indicator.offsetWidth) / 2 - 8;
-    indicator.style.transform = `translate(${offset}px, calc(-50% - 10px))`;
-  }
-
   function switchTab(tabName) {
     state.activeTab = tabName;
     $('.tab-view').forEach((v) => v.classList.remove('active'));
     $(`#tab-${tabName}`).classList.add('active');
     $('.nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabName));
-    requestAnimationFrame(() => positionNavIndicator(tabName));
-    renderAll();
+renderAll();
   }
 
   async function refreshData() {
@@ -337,10 +328,7 @@
       $('#icon-eye-closed').classList.toggle('hidden', !isHidden);
       $('#toggle-password-btn').setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
     });
-
-    window.addEventListener('resize', () => positionNavIndicator(state.activeTab));
-
-    $$('[data-auth-mode]').forEach((btn) => {
+$$('[data-auth-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.authMode = btn.dataset.authMode;
         $$('[data-auth-mode]').forEach((b) => b.classList.toggle('active', b === btn));
@@ -524,8 +512,7 @@
       await refreshData();
       showScreen('main');
       renderAll();
-      requestAnimationFrame(() => positionNavIndicator(state.activeTab));
-    } else {
+} else {
       showScreen('splash');
     }
   }
