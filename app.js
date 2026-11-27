@@ -538,12 +538,15 @@ document.addEventListener('click', (event) => {
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
 
-/* XCROLL_MEDIA_ENHANCER */
-(function enhanceXcrollMedia() {
+
+/* XCROLL_COMMUNITY_VIDEO_V2 */
+(function initCommunityVideoSupport() {
   const fileInput = document.getElementById('post-photo-input');
+  const removeBtn = document.getElementById('remove-photo-btn');
   const previewWrap = document.getElementById('photo-preview-wrap');
   const placeholder = document.getElementById('photo-placeholder');
   const previewImg = document.getElementById('post-photo-preview');
+  const previewVideo = document.getElementById('post-video-preview');
   const form = document.getElementById('create-post-form');
   const captionInput = document.getElementById('post-caption');
   const urlInput = document.getElementById('post-video-url');
@@ -552,21 +555,57 @@ document.addEventListener('click', (event) => {
   let selectedMediaDataUrl = '';
   let selectedMediaType = '';
 
+  function resetPreview() {
+    selectedMediaDataUrl = '';
+    selectedMediaType = '';
+    if (fileInput) fileInput.value = '';
+    if (previewImg) {
+      previewImg.src = '';
+      previewImg.classList.add('hidden');
+    }
+    if (previewVideo) {
+      previewVideo.pause();
+      previewVideo.removeAttribute('src');
+      previewVideo.classList.add('hidden');
+    }
+    if (previewWrap) previewWrap.classList.add('hidden');
+    if (placeholder) placeholder.classList.remove('hidden');
+  }
+
   if (fileInput) {
     fileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       selectedMediaType = file.type || '';
+      const isVideo = selectedMediaType.startsWith('video/');
       const reader = new FileReader();
       reader.onload = () => {
         selectedMediaDataUrl = String(reader.result || '');
-        if (previewImg) {
-          previewImg.src = selectedMediaDataUrl;
-        }
         if (placeholder) placeholder.classList.add('hidden');
         if (previewWrap) previewWrap.classList.remove('hidden');
+        if (isVideo) {
+          if (previewImg) previewImg.classList.add('hidden');
+          if (previewVideo) {
+            previewVideo.src = selectedMediaDataUrl;
+            previewVideo.classList.remove('hidden');
+          }
+        } else {
+          if (previewVideo) previewVideo.classList.add('hidden');
+          if (previewImg) {
+            previewImg.src = selectedMediaDataUrl;
+            previewImg.classList.remove('hidden');
+          }
+        }
       };
       reader.readAsDataURL(file);
+    });
+  }
+
+  if (removeBtn) {
+    removeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      resetPreview();
     });
   }
 
@@ -576,19 +615,18 @@ document.addEventListener('click', (event) => {
     if (!videoSrc && !imgSrc) return '';
     if (videoSrc) {
       return `<div class="video-stage">
-        <span class="video-badge">Xcroll Clip</span>
+        <span class="video-badge">Video</span>
         <video src="${videoSrc}" controls playsinline loop preload="metadata"></video>
       </div>`;
     }
     return `<div class="video-stage">
-      <span class="video-badge">Visual Scroll</span>
+      <span class="video-badge">Moment</span>
       <img src="${imgSrc}" alt="Post media" />
     </div>`;
   }
 
   function upgradeFeedCards() {
     if (!feedList) return;
-    feedList.classList.add('tiktok-feed-stack');
     const posts = Array.isArray(window.state && window.state.posts) ? window.state.posts : null;
     if (!posts) return;
     const cards = feedList.querySelectorAll('.post-card');
@@ -620,8 +658,7 @@ document.addEventListener('click', (event) => {
             }
           }
           upgradeFeedCards();
-          selectedMediaDataUrl = '';
-          selectedMediaType = '';
+          resetPreview();
           if (urlInput) urlInput.value = '';
         }, 50);
       }
