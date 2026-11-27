@@ -539,8 +539,9 @@ document.addEventListener('click', (event) => {
 });
 
 
-/* XCROLL_COMMUNITY_VIDEO_V2 */
-(function initCommunityVideoSupport() {
+
+/* XCROLL_SIGNATURE_V3 */
+(function initXcrollSignature() {
   const fileInput = document.getElementById('post-photo-input');
   const removeBtn = document.getElementById('remove-photo-btn');
   const previewWrap = document.getElementById('photo-preview-wrap');
@@ -549,11 +550,12 @@ document.addEventListener('click', (event) => {
   const previewVideo = document.getElementById('post-video-preview');
   const form = document.getElementById('create-post-form');
   const captionInput = document.getElementById('post-caption');
-  const urlInput = document.getElementById('post-video-url');
   const feedList = document.getElementById('feed-list');
+  const filterBar = document.getElementById('media-filter-pills');
 
   let selectedMediaDataUrl = '';
   let selectedMediaType = '';
+  let activeMediaFilter = 'all';
 
   function resetPreview() {
     selectedMediaDataUrl = '';
@@ -609,65 +611,89 @@ document.addEventListener('click', (event) => {
     });
   }
 
+  function isVideoPost(post) {
+    if (!post) return false;
+    if (post.mediaType && post.mediaType.startsWith('video/')) return true;
+    return typeof post.photo === 'string' && post.photo.startsWith('data:video/');
+  }
+
   function renderMediaStage(post) {
-    const videoSrc = post.videoUrl || (post.mediaType && post.mediaType.startsWith('video/') ? post.photo : '');
-    const imgSrc = !videoSrc ? post.photo : '';
-    if (!videoSrc && !imgSrc) return '';
-    if (videoSrc) {
+    const mediaSrc = post.photo || '';
+    if (!mediaSrc) return '';
+    if (isVideoPost(post)) {
       return `<div class="video-stage">
         <span class="video-badge">Video</span>
-        <video src="${videoSrc}" controls playsinline loop preload="metadata"></video>
+        <video src="${mediaSrc}" controls playsinline loop preload="metadata"></video>
       </div>`;
     }
     return `<div class="video-stage">
-      <span class="video-badge">Moment</span>
-      <img src="${imgSrc}" alt="Post media" />
+      <span class="video-badge">Photo</span>
+      <img src="${mediaSrc}" alt="Community photo" />
     </div>`;
   }
 
-  function upgradeFeedCards() {
+  function applyMediaFilterToCards() {
     if (!feedList) return;
     const posts = Array.isArray(window.state && window.state.posts) ? window.state.posts : null;
-    if (!posts) return;
-    const cards = feedList.querySelectorAll('.post-card');
+    const cards = Array.from(feedList.querySelectorAll('.post-card'));
     cards.forEach((card, idx) => {
-      const post = posts[idx];
-      if (!post || card.querySelector('.video-stage')) return;
-      const existingImg = card.querySelector('img.post-image');
-      const stageHtml = renderMediaStage(post);
-      if (stageHtml) {
-        if (existingImg) existingImg.remove();
-        const actions = card.querySelector('.post-actions');
-        if (actions) actions.insertAdjacentHTML('beforebegin', stageHtml);
+      const post = posts ? posts[idx] : null;
+      if (post && !card.querySelector('.video-stage')) {
+        const existingImg = card.querySelector('img.post-image');
+        const stageHtml = renderMediaStage(post);
+        if (stageHtml) {
+          if (existingImg) existingImg.remove();
+          const actions = card.querySelector('.post-actions');
+          if (actions) actions.insertAdjacentHTML('beforebegin', stageHtml);
+        }
       }
+
+      if (!post || activeMediaFilter === 'all') {
+        card.classList.remove('hidden');
+        return;
+      }
+      const hasVideo = isVideoPost(post);
+      const hasPhoto = Boolean(post.photo) && !hasVideo;
+      if (activeMediaFilter === 'video') {
+        card.classList.toggle('hidden', !hasVideo);
+      } else if (activeMediaFilter === 'photo') {
+        card.classList.toggle('hidden', !hasPhoto);
+      }
+    });
+  }
+
+  if (filterBar) {
+    filterBar.addEventListener('click', (e) => {
+      const pill = e.target.closest('.media-pill[data-media-filter]');
+      if (!pill) return;
+      activeMediaFilter = pill.dataset.mediaFilter;
+      filterBar.querySelectorAll('.media-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn === pill);
+      });
+      applyMediaFilterToCards();
     });
   }
 
   if (form) {
     form.addEventListener('submit', () => {
-      const urlVal = urlInput ? urlInput.value.trim() : '';
       const capVal = captionInput ? captionInput.value.trim() : '';
-      if (!capVal && !urlVal && !selectedMediaDataUrl) return;
+      if (!capVal && !selectedMediaDataUrl) return;
       if (window.state && Array.isArray(window.state.posts)) {
         setTimeout(() => {
-          if (window.state.posts[0]) {
-            if (urlVal) window.state.posts[0].videoUrl = urlVal;
-            if (selectedMediaDataUrl) {
-              window.state.posts[0].photo = selectedMediaDataUrl;
-              window.state.posts[0].mediaType = selectedMediaType;
-            }
+          if (window.state.posts[0] && selectedMediaDataUrl) {
+            window.state.posts[0].photo = selectedMediaDataUrl;
+            window.state.posts[0].mediaType = selectedMediaType;
           }
-          upgradeFeedCards();
+          applyMediaFilterToCards();
           resetPreview();
-          if (urlInput) urlInput.value = '';
         }, 50);
       }
     }, true);
   }
 
-  const observer = new MutationObserver(() => upgradeFeedCards());
+  const observer = new MutationObserver(() => applyMediaFilterToCards());
   if (feedList) {
     observer.observe(feedList, { childList: true, subtree: true });
   }
-  setTimeout(upgradeFeedCards, 150);
+  setTimeout(applyMediaFilterToCards, 150);
 })();
