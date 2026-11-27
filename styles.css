@@ -948,3 +948,41 @@ input:focus, textarea:focus { border-color: var(--lavender); }
   padding: 4px 10px;
   border-radius: var(--radius-pill);
 }
+
+/* XCROLL_CREATE_FIX_V4 */
+#tab-create {
+  display: none;
+  flex-direction: column;
+}
+
+#tab-create.active {
+  display: block;
+}
+
+#tab-create > form.composer-card,
+#tab-create > div.inspiration-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  position: static;
+  float: none;
+  clear: both;
+}
+
+#tab-create > div.inspiration-card {
+  flex-direction: row;
+  align-items: center;
+  margin-top: 14px;
+}
+
+#tab-create .composer-actions-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
