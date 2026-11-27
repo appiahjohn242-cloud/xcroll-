@@ -784,3 +784,23 @@
     renderInbox();
   }, 150);
 })();
+
+/* GUARANTEED_TOP_PILL */
+(function ensureTopProfilePill() {
+  function mountPill() {
+    const main = document.getElementById('app-main');
+    if (!main || document.getElementById('top-profile-trigger')) return;
+    const bar = document.createElement('div');
+    bar.className = 'xcroll-top-bar';
+    bar.innerHTML =
+      '<button type="button" id="top-profile-trigger" class="top-avatar-pill" aria-label="Open Profile">' +
+        '<span id="top-avatar-initial" class="top-avatar-circle">V</span>' +
+        '<span class="top-avatar-dot"></span>' +
+        '<span id="top-avatar-label" class="top-avatar-name">Profile</span>' +
+      '</button>' +
+      '<span class="top-brand-mark">XCROLL</span>';
+    main.insertBefore(bar, main.firstChild);
+  }
+  mountPill();
+  document.addEventListener('DOMContentLoaded', mountPill);
+})();

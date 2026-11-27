@@ -61,19 +61,19 @@
           <button type="button" class="seg-btn active" data-auth-mode="signin">Sign In</button>
           <button type="button" class="seg-btn" data-auth-mode="signup">Sign Up</button>
         </div>
-        <form id="auth-form" class="stack-md">
+        <form id="auth-form" class="stack-md" autocomplete="off">
           <div id="auth-name-group" class="field hidden">
             <label for="auth-name">Full Name</label>
             <input id="auth-name" type="text" placeholder="e.g. John Appiah" autocomplete="name" />
           </div>
           <div class="field">
             <label for="auth-email">Email Address</label>
-            <input id="auth-email" type="email" value="" placeholder="you@example.com" required autocomplete="email" />
+            <input id="auth-email" name="xcroll_user_email" type="email" value="" placeholder="you@example.com" required autocomplete="off" autocapitalize="none" spellcheck="false" />
           </div>
           <div class="field">
             <label for="auth-password">Password</label>
             <div class="password-wrap">
-              <input id="auth-password" type="password" value="" placeholder="Enter your password" required />
+              <input id="auth-password" name="xcroll_user_pass" type="password" value="" placeholder="Enter your password" required autocomplete="new-password" />
               <button type="button" id="toggle-password-btn" class="eye-toggle-btn" aria-label="Show password" title="Show password" data-password-toggle="true" type="button">
                 <svg id="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -98,6 +98,15 @@
     </section>
 
     <main id="app-main" class="app-main hidden">
+
+      <div class="xcroll-top-bar">
+        <button type="button" id="top-profile-trigger" class="top-avatar-pill" aria-label="Open Profile">
+          <span id="top-avatar-initial" class="top-avatar-circle">V</span>
+          <span class="top-avatar-dot"></span>
+          <span id="top-avatar-label" class="top-avatar-name">Profile</span>
+        </button>
+        <span class="top-brand-mark">XCROLL</span>
+      </div>
       <section id="tab-feed" class="tab-view active">
         <header class="page-header">
           <div>
