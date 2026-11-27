@@ -166,3 +166,383 @@
     });
   }
 })();
+
+/* STEP2_CORE_APP */
+(function initXcrollStep2Core() {
+  const SAMPLE_PEOPLE = [
+    { name: 'Amara Okafor', handle: 'amara', country: 'Nigeria', bio: 'Visual storyteller documenting West African architecture and street culture.', interests: ['Architecture', 'Culture', 'Photography'] },
+    { name: 'Kenji Takahashi', handle: 'kenji', country: 'Japan', bio: 'Minimalist filmmaker and sound designer capturing quiet city moments.', interests: ['Film', 'Design', 'Travel'] },
+    { name: 'Sofia Alvarez', handle: 'sofia', country: 'Colombia', bio: 'Coffee roaster, community builder, and weekend trail runner.', interests: ['Community', 'Wellness', 'Travel'] }
+  ];
+
+  const SAMPLE_POSTS = [
+    {
+      id: 'post_1',
+      author: 'Amara Okafor',
+      handle: 'amara',
+      country: 'Nigeria',
+      timeAgo: '25m ago',
+      caption: 'Golden hour street rhythm in Lagos — why slow mornings still win. #community #travel',
+      mediaUrl: '',
+      mediaType: '',
+      likes: 18,
+      liked: false
+    },
+    {
+      id: 'post_2',
+      author: 'Kenji Takahashi',
+      handle: 'kenji',
+      country: 'Japan',
+      timeAgo: '1h ago',
+      caption: 'Quiet rain outside a small neighborhood studio. Sharing the calm before editing. #minimal #creator',
+      mediaUrl: '',
+      mediaType: '',
+      likes: 12,
+      liked: false
+    }
+  ];
+
+  const coreState = {
+    posts: SAMPLE_POSTS.slice(),
+    following: new Set(['amara']),
+    activeFeedTab: 'for-you',
+    searchQuery: '',
+    bio: '',
+    interests: []
+  };
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function getCurrentUser() {
+    const pName = document.getElementById('profile-name');
+    const pEmail = document.getElementById('profile-email');
+    const pCountry = document.getElementById('profile-country');
+    const name = (pName && pName.textContent.trim()) || 'Creator';
+    const email = (pEmail && pEmail.textContent.trim()) || '';
+    const country = (pCountry && pCountry.textContent.trim()) || 'Ghana';
+    const handle = name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'creator';
+    return { name, email, country, handle };
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    clearTimeout(window.__xcrollToastTimer);
+    window.__xcrollToastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-view').forEach((view) => {
+      view.classList.toggle('active', view.id === 'tab-' + tabName);
+    });
+    document.querySelectorAll('.floating-nav .nav-item[data-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (tabName === 'profile') renderProfile();
+    if (tabName === 'people') renderPeople();
+    if (tabName === 'explore') renderFeed();
+  }
+
+  function renderFeed() {
+    const feedEl = document.getElementById('feed-list');
+    if (!feedEl) return;
+    const user = getCurrentUser();
+
+    const visible = coreState.posts.filter((p) => {
+      if (coreState.activeFeedTab === 'following' && !coreState.following.has(p.handle) && p.handle !== user.handle) {
+        return false;
+      }
+      if (coreState.searchQuery) {
+        const q = coreState.searchQuery.toLowerCase();
+        if (!p.caption.toLowerCase().includes(q) && !p.author.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!visible.length) {
+      feedEl.innerHTML = '<div class="card empty-card"><p class="muted-sm">No posts here yet. Share a moment in Create or switch to For You.</p></div>';
+      return;
+    }
+
+    feedEl.innerHTML = visible.map((post) => {
+      const isFollowing = coreState.following.has(post.handle);
+      const mediaBlock = post.mediaUrl
+        ? (post.mediaType && post.mediaType.startsWith('video/')
+            ? `<div style="margin:10px 0;border-radius:14px;overflow:hidden;"><video src="${post.mediaUrl}" controls playsinline loop style="width:100%;max-height:360px;display:block;"></video></div>`
+            : `<div style="margin:10px 0;border-radius:14px;overflow:hidden;"><img src="${post.mediaUrl}" alt="Post" style="width:100%;max-height:360px;object-fit:cover;display:block;" /></div>`)
+        : '';
+
+      return `
+        <article class="card post-card">
+          <div class="post-head">
+            <div class="post-author-wrap">
+              <div class="avatar-circle sm">${esc(post.author.charAt(0).toUpperCase())}</div>
+              <div>
+                <strong>${esc(post.author)}</strong>
+                <div class="muted-sm">${esc(post.country)} · ${esc(post.timeAgo)}</div>
+              </div>
+            </div>
+            ${post.handle !== user.handle
+              ? `<button type="button" class="btn-outline-pill ${isFollowing ? 'active' : ''}" data-toggle-follow="${post.handle}">${isFollowing ? 'Following' : '+ Follow'}</button>`
+              : '<span class="badge-pill">You</span>'}
+          </div>
+          <p class="post-caption">${esc(post.caption)}</p>
+          ${mediaBlock}
+          <div class="post-actions">
+            <button type="button" class="action-btn" data-toggle-like="${post.id}">${post.liked ? '♥' : '♡'} <span>${post.likes}</span></button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderPeople() {
+    const listEl = document.getElementById('people-list');
+    if (!listEl) return;
+    listEl.innerHTML = SAMPLE_PEOPLE.map((person) => {
+      const isFollowing = coreState.following.has(person.handle);
+      return `
+        <article class="card person-card">
+          <div class="person-top">
+            <div class="person-id">
+              <div class="avatar-circle">${esc(person.name.charAt(0))}</div>
+              <div>
+                <strong>${esc(person.name)}</strong>
+                <div class="muted-sm">@${esc(person.handle)} · ${esc(person.country)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-outline-pill ${isFollowing ? 'active' : ''}" data-toggle-follow="${person.handle}">
+              ${isFollowing ? 'Following' : '+ Follow'}
+            </button>
+          </div>
+          <p class="muted-sm" style="margin-top:8px;">${esc(person.bio)}</p>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderProfile() {
+    const user = getCurrentUser();
+    const myPosts = coreState.posts.filter((p) => p.handle === user.handle);
+
+    const statFollowing = document.getElementById('stat-following');
+    const statPosts = document.getElementById('stat-posts');
+    const bioEl = document.getElementById('profile-bio');
+    const interestsEl = document.getElementById('profile-interests');
+    const postsList = document.getElementById('profile-posts-list');
+
+    if (statFollowing) statFollowing.textContent = String(coreState.following.size);
+    if (statPosts) statPosts.textContent = String(myPosts.length);
+    if (bioEl) bioEl.textContent = coreState.bio || 'A bio is not available on this account yet.';
+    if (interestsEl) interestsEl.textContent = coreState.interests.length ? coreState.interests.join(', ') : 'Not available';
+
+    if (postsList) {
+      if (!myPosts.length) {
+        postsList.innerHTML = '<div class="card empty-card"><p class="muted-sm">No posts shared yet.</p></div>';
+      } else {
+        postsList.innerHTML = myPosts.map((post) => `
+          <article class="card post-card">
+            <p class="post-caption">${esc(post.caption)}</p>
+            ${post.mediaUrl ? `<img src="${post.mediaUrl}" alt="Post" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-top:8px;" />` : ''}
+            <div class="muted-sm" style="margin-top:6px;">${esc(post.timeAgo)} · ${post.likes} likes</div>
+          </article>
+        `).join('');
+      }
+    }
+  }
+
+  // Global click delegation for navigation, follow, like, and Edit Profile
+  document.addEventListener('click', (e) => {
+    const navBtn = e.target.closest('.floating-nav .nav-item[data-tab]');
+    if (navBtn) {
+      e.preventDefault();
+      switchTab(navBtn.dataset.tab);
+      return;
+    }
+
+    const feedTab = e.target.closest('.feed-tab-btn[data-feed-tab]');
+    if (feedTab) {
+      coreState.activeFeedTab = feedTab.dataset.feedTab;
+      document.querySelectorAll('.feed-tab-btn').forEach((b) => b.classList.toggle('active', b === feedTab));
+      renderFeed();
+      return;
+    }
+
+    const followBtn = e.target.closest('[data-toggle-follow]');
+    if (followBtn) {
+      const h = followBtn.dataset.toggleFollow;
+      if (coreState.following.has(h)) coreState.following.delete(h);
+      else coreState.following.add(h);
+      renderFeed();
+      renderPeople();
+      renderProfile();
+      return;
+    }
+
+    const likeBtn = e.target.closest('[data-toggle-like]');
+    if (likeBtn) {
+      const p = coreState.posts.find((item) => item.id === likeBtn.dataset.toggleLike);
+      if (p) {
+        p.liked = !p.liked;
+        p.likes += p.liked ? 1 : -1;
+        renderFeed();
+      }
+      return;
+    }
+
+    if (e.target.closest('#edit-profile-btn')) {
+      const modal = document.getElementById('edit-profile-modal');
+      const user = getCurrentUser();
+      const nameInput = document.getElementById('edit-name');
+      const bioInput = document.getElementById('edit-bio');
+      const countryInput = document.getElementById('edit-country');
+      const interestsInput = document.getElementById('edit-interests');
+      if (nameInput) nameInput.value = user.name;
+      if (bioInput) bioInput.value = coreState.bio;
+      if (countryInput) countryInput.value = user.country === 'Not added' ? '' : user.country;
+      if (interestsInput) interestsInput.value = coreState.interests.join(', ');
+      if (modal) modal.classList.remove('hidden');
+      return;
+    }
+
+    if (e.target.id === 'close-edit-modal' || e.target.id === 'edit-profile-modal') {
+      const modal = document.getElementById('edit-profile-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+  });
+
+  // Search input in Explore
+  const searchEl = document.getElementById('feed-search-input');
+  if (searchEl) {
+    searchEl.addEventListener('input', (e) => {
+      coreState.searchQuery = e.target.value.trim();
+      renderFeed();
+    });
+  }
+
+  // Save Edit Profile form
+  const editForm = document.getElementById('edit-profile-form');
+  if (editForm) {
+    editForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = (document.getElementById('edit-name')?.value || '').trim();
+      const bioVal = (document.getElementById('edit-bio')?.value || '').trim();
+      const countryVal = (document.getElementById('edit-country')?.value || '').trim();
+      const interestsVal = (document.getElementById('edit-interests')?.value || '').trim();
+
+      if (nameVal) {
+        const pName = document.getElementById('profile-name');
+        const pAvatar = document.getElementById('profile-avatar-display');
+        const cAvatar = document.getElementById('composer-avatar');
+        if (pName) pName.textContent = nameVal;
+        if (pAvatar && !pAvatar.querySelector('img')) pAvatar.textContent = nameVal.charAt(0).toUpperCase();
+        if (cAvatar && !cAvatar.querySelector('img')) cAvatar.textContent = nameVal.charAt(0).toUpperCase();
+      }
+      if (countryVal) {
+        const pCountry = document.getElementById('profile-country');
+        if (pCountry) pCountry.textContent = countryVal;
+      }
+      coreState.bio = bioVal;
+      coreState.interests = interestsVal ? interestsVal.split(',').map((s) => s.trim()).filter(Boolean) : [];
+
+      const modal = document.getElementById('edit-profile-modal');
+      if (modal) modal.classList.add('hidden');
+      renderProfile();
+      showToast('Profile updated');
+    });
+  }
+
+  // Create Post composer
+  const fileInput = document.getElementById('post-photo-input');
+  const triggerBtn = document.getElementById('trigger-photo-btn');
+  const previewWrap = document.getElementById('photo-preview-wrap');
+  const placeholder = document.getElementById('photo-placeholder');
+  const previewImg = document.getElementById('post-photo-preview');
+  const removeBtn = document.getElementById('remove-photo-btn');
+  const createForm = document.getElementById('create-post-form');
+
+  let pickedUrl = '';
+  let pickedType = '';
+
+  if (triggerBtn && fileInput) {
+    triggerBtn.addEventListener('click', () => fileInput.click());
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      pickedType = file.type || '';
+      const reader = new FileReader();
+      reader.onload = () => {
+        pickedUrl = String(reader.result || '');
+        if (placeholder) placeholder.classList.add('hidden');
+        if (previewWrap) previewWrap.classList.remove('hidden');
+        if (previewImg) {
+          previewImg.src = pickedUrl;
+          previewImg.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (removeBtn) {
+    removeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      pickedUrl = '';
+      pickedType = '';
+      if (fileInput) fileInput.value = '';
+      if (previewImg) previewImg.src = '';
+      if (previewWrap) previewWrap.classList.add('hidden');
+      if (placeholder) placeholder.classList.remove('hidden');
+    });
+  }
+
+  if (createForm) {
+    createForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const captionEl = document.getElementById('post-caption');
+      const caption = captionEl ? captionEl.value.trim() : '';
+      if (!caption && !pickedUrl) return;
+
+      const user = getCurrentUser();
+      coreState.posts.unshift({
+        id: 'post_' + Date.now(),
+        author: user.name,
+        handle: user.handle,
+        country: user.country,
+        timeAgo: 'Just now',
+        caption: caption || 'Shared a new moment on Xcroll.',
+        mediaUrl: pickedUrl,
+        mediaType: pickedType,
+        likes: 0,
+        liked: false
+      });
+
+      if (captionEl) captionEl.value = '';
+      pickedUrl = '';
+      pickedType = '';
+      if (fileInput) fileInput.value = '';
+      if (previewImg) previewImg.src = '';
+      if (previewWrap) previewWrap.classList.add('hidden');
+      if (placeholder) placeholder.classList.remove('hidden');
+
+      switchTab('explore');
+      showToast('Post published');
+    });
+  }
+
+  // Initial render
+  renderFeed();
+  renderPeople();
+  renderProfile();
+})();
