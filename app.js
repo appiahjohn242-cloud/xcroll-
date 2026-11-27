@@ -32,7 +32,7 @@
   }
 
   function formatCaption(text) {
-    return escapeHtml(text).replace(/(#[a-zA-Z0-9_]+)/g, '<span class="hashtag-inline">$1</span>');
+    const tokens = text.split(/(#[a-zA-Z0-9_]+)/g); return tokens.map(t => /^#[a-zA-Z0-9_]+$/.test(t) ? `<span class="hashtag-inline">${escapeHtml(t)}</span>` : escapeHtml(t)).join("");
   }
 
   function timeAgo(ts) {
