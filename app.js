@@ -537,3 +537,100 @@ document.addEventListener('click', (event) => {
 
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
+
+/* XCROLL_MEDIA_ENHANCER */
+(function enhanceXcrollMedia() {
+  const fileInput = document.getElementById('post-photo-input');
+  const previewWrap = document.getElementById('photo-preview-wrap');
+  const placeholder = document.getElementById('photo-placeholder');
+  const previewImg = document.getElementById('post-photo-preview');
+  const form = document.getElementById('create-post-form');
+  const captionInput = document.getElementById('post-caption');
+  const urlInput = document.getElementById('post-video-url');
+  const feedList = document.getElementById('feed-list');
+
+  let selectedMediaDataUrl = '';
+  let selectedMediaType = '';
+
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      selectedMediaType = file.type || '';
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedMediaDataUrl = String(reader.result || '');
+        if (previewImg) {
+          previewImg.src = selectedMediaDataUrl;
+        }
+        if (placeholder) placeholder.classList.add('hidden');
+        if (previewWrap) previewWrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderMediaStage(post) {
+    const videoSrc = post.videoUrl || (post.mediaType && post.mediaType.startsWith('video/') ? post.photo : '');
+    const imgSrc = !videoSrc ? post.photo : '';
+    if (!videoSrc && !imgSrc) return '';
+    if (videoSrc) {
+      return `<div class="video-stage">
+        <span class="video-badge">Xcroll Clip</span>
+        <video src="${videoSrc}" controls playsinline loop preload="metadata"></video>
+      </div>`;
+    }
+    return `<div class="video-stage">
+      <span class="video-badge">Visual Scroll</span>
+      <img src="${imgSrc}" alt="Post media" />
+    </div>`;
+  }
+
+  function upgradeFeedCards() {
+    if (!feedList) return;
+    feedList.classList.add('tiktok-feed-stack');
+    const posts = Array.isArray(window.state && window.state.posts) ? window.state.posts : null;
+    if (!posts) return;
+    const cards = feedList.querySelectorAll('.post-card');
+    cards.forEach((card, idx) => {
+      const post = posts[idx];
+      if (!post || card.querySelector('.video-stage')) return;
+      const existingImg = card.querySelector('img.post-image');
+      const stageHtml = renderMediaStage(post);
+      if (stageHtml) {
+        if (existingImg) existingImg.remove();
+        const actions = card.querySelector('.post-actions');
+        if (actions) actions.insertAdjacentHTML('beforebegin', stageHtml);
+      }
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', () => {
+      const urlVal = urlInput ? urlInput.value.trim() : '';
+      const capVal = captionInput ? captionInput.value.trim() : '';
+      if (!capVal && !urlVal && !selectedMediaDataUrl) return;
+      if (window.state && Array.isArray(window.state.posts)) {
+        setTimeout(() => {
+          if (window.state.posts[0]) {
+            if (urlVal) window.state.posts[0].videoUrl = urlVal;
+            if (selectedMediaDataUrl) {
+              window.state.posts[0].photo = selectedMediaDataUrl;
+              window.state.posts[0].mediaType = selectedMediaType;
+            }
+          }
+          upgradeFeedCards();
+          selectedMediaDataUrl = '';
+          selectedMediaType = '';
+          if (urlInput) urlInput.value = '';
+        }, 50);
+      }
+    }, true);
+  }
+
+  const observer = new MutationObserver(() => upgradeFeedCards());
+  if (feedList) {
+    observer.observe(feedList, { childList: true, subtree: true });
+  }
+  setTimeout(upgradeFeedCards, 150);
+})();

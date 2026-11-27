@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0B0A10" />
-  <title>Xcroll — Global Community</title>
+  <title>Xcroll — Short Scroll & Community</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -202,15 +202,15 @@
           </div>
           <textarea id="post-caption" rows="4" placeholder="What are you discovering today?" required></textarea>
           <label for="post-photo-input" class="photo-dropzone" id="photo-dropzone">
-            <input id="post-photo-input" type="file" accept="image/*" hidden />
+            <input id="post-photo-input" type="file" accept="image/*,video/*" hidden />
             <div id="photo-placeholder" class="dropzone-empty">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="3" y="3" width="18" height="18" rx="3" />
                 <circle cx="8.5" cy="8.5" r="1.5" />
                 <polyline points="21 15 16 10 5 21" />
               </svg>
-              <strong>Add a photo to your moment</strong>
-              <span>Your image preview will appear here.</span>
+              <strong>Add a short video or photo</strong>
+              <span>Tap to pick a clip/image or paste a video URL below.</span>
             </div>
             <div id="photo-preview-wrap" class="dropzone-preview hidden">
               <img id="post-photo-preview" alt="Selected post preview" />
@@ -218,7 +218,12 @@
             </div>
           </label>
           <div class="composer-footer">
-            <button type="button" id="trigger-photo-btn" class="btn-outline-pill">
+            <div class="field" style="width:100%;margin-bottom:10px;">
+            <label for="post-video-url">Video URL (optional .mp4 / .webm)</label>
+            <input id="post-video-url" type="url" placeholder="https://example.com/clip.mp4" />
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;">
+          <button type="button" id="trigger-photo-btn" class="btn-outline-pill">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="3" y="3" width="18" height="18" rx="3" />
                 <circle cx="8.5" cy="8.5" r="1.5" />
@@ -227,6 +232,7 @@
               <span>Photo</span>
             </button>
             <button type="submit" class="btn-primary compact">Publish Post</button>
+          </div>
           </div>
         </form>
         <div class="card inspiration-card">

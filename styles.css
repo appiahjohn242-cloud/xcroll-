@@ -795,3 +795,61 @@ input:focus, textarea:focus { border-color: var(--lavender); }
   color: var(--lavender);
   background: var(--lavender-dim);
 }
+
+/* XCROLL_SHORT_SCROLL_V1 */
+.tiktok-feed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 460px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #07060b;
+  border: 1px solid var(--border-subtle);
+}
+
+.video-stage video,
+.video-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(11, 10, 16, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(184, 158, 255, 0.3);
+  color: var(--lavender);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.video-sound-btn {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(11, 10, 16, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
