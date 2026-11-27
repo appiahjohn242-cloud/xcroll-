@@ -70,11 +70,20 @@
     }
   }
 
+  function positionNavIndicator(tabName) {
+    const indicator = $('#nav-indicator');
+    const activeBtn = $(`.nav-item[data-tab="${tabName}"]`);
+    if (!indicator || !activeBtn) return;
+    const offset = activeBtn.offsetLeft + (activeBtn.offsetWidth - indicator.offsetWidth) / 2 - 8;
+    indicator.style.transform = `translate(${offset}px, calc(-50% - 10px))`;
+  }
+
   function switchTab(tabName) {
     state.activeTab = tabName;
-    $$('.tab-view').forEach((v) => v.classList.remove('active'));
+    $('.tab-view').forEach((v) => v.classList.remove('active'));
     $(`#tab-${tabName}`).classList.add('active');
-    $$('.nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabName));
+    $('.nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabName));
+    requestAnimationFrame(() => positionNavIndicator(tabName));
     renderAll();
   }
 
@@ -320,6 +329,17 @@
   function bindEvents() {
     $('#btn-enter-auth').addEventListener('click', () => showScreen('auth'));
 
+    $('#toggle-password-btn').addEventListener('click', () => {
+      const pwdInput = $('#auth-password');
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+      $('#icon-eye-open').classList.toggle('hidden', isHidden);
+      $('#icon-eye-closed').classList.toggle('hidden', !isHidden);
+      $('#toggle-password-btn').setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+
+    window.addEventListener('resize', () => positionNavIndicator(state.activeTab));
+
     $$('[data-auth-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.authMode = btn.dataset.authMode;
@@ -504,6 +524,7 @@
       await refreshData();
       showScreen('main');
       renderAll();
+      requestAnimationFrame(() => positionNavIndicator(state.activeTab));
     } else {
       showScreen('splash');
     }
