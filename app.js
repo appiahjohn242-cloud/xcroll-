@@ -1,5 +1,6 @@
-(function initXcrollStep1Complete() {
+(function initXcrollStep1() {
   const SESSION_KEY = 'xcroll_session_v1';
+  try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
 
   const splash = document.getElementById('screen-splash');
   const auth = document.getElementById('screen-auth');
@@ -64,11 +65,13 @@
     }
   }
 
-  function enterApp(user) {
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-    } catch (_) {}
+  function showAuth() {
+    if (splash) splash.classList.remove('active');
+    if (main) main.classList.add('hidden');
+    if (auth) auth.classList.add('active');
+  }
 
+  function enterApp(user) {
     if (splash) splash.classList.remove('active');
     if (auth) auth.classList.remove('active');
     if (main) main.classList.remove('hidden');
@@ -86,38 +89,18 @@
     applyProfile(user);
   }
 
-  function showAuth() {
-    if (splash) splash.classList.remove('active');
-    if (main) main.classList.add('hidden');
-    if (auth) auth.classList.add('active');
-  }
-
-  // Show splash cleanly on initial load before advancing
-  let savedUser = null;
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (raw) savedUser = JSON.parse(raw);
-  } catch (_) {}
-
+  // Always show splash screen first (2.6s), then transition to Sign In / Sign Up
   if (splash) {
     splash.classList.add('active');
     if (auth) auth.classList.remove('active');
     if (main) main.classList.add('hidden');
     setTimeout(() => {
-      if (!splash.classList.contains('active')) return;
-      if (savedUser && savedUser.email) {
-        enterApp(savedUser);
-      } else {
-        showAuth();
-      }
-    }, 1800);
-  } else if (savedUser && savedUser.email) {
-    enterApp(savedUser);
+      if (splash.classList.contains('active')) showAuth();
+    }, 2600);
   } else {
     showAuth();
   }
 
-  // Password eye toggle + mode switcher + logout
   document.addEventListener('click', (e) => {
     const eyeBtn = e.target.closest('[data-password-toggle="true"], #toggle-password, .toggle-password-btn, button[aria-label*="password" i], button[aria-label*="Password" i]');
     if (eyeBtn && passEl) {
@@ -139,7 +122,6 @@
     const logoutBtn = e.target.closest('#logout-btn, [data-action="logout"]');
     if (logoutBtn) {
       e.preventDefault();
-      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
       if (emailEl) emailEl.value = '';
       if (passEl) {
         passEl.value = '';
@@ -175,14 +157,12 @@
       }
 
       clearError();
-      const user = {
+      enterApp({
         email,
         name: isSignup ? customName : (customName || deriveName(email)),
         country: country || 'Ghana',
         mode: isSignup ? 'signup' : 'signin'
-      };
-
-      enterApp(user);
+      });
     });
   }
 })();
