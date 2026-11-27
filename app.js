@@ -1,4 +1,4 @@
-(function initXcrollStep1Auth() {
+(function initXcrollStep1Complete() {
   const SESSION_KEY = 'xcroll_session_v1';
 
   const splash = document.getElementById('screen-splash');
@@ -92,38 +92,43 @@
     if (auth) auth.classList.add('active');
   }
 
-  // Initial entry flow
+  // Show splash cleanly on initial load before advancing
   let savedUser = null;
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (raw) savedUser = JSON.parse(raw);
   } catch (_) {}
 
-  if (savedUser && savedUser.email) {
-    if (splash) {
-      splash.classList.add('active');
-      if (auth) auth.classList.remove('active');
-      if (main) main.classList.add('hidden');
-      setTimeout(() => enterApp(savedUser), 900);
-    } else {
-      enterApp(savedUser);
-    }
+  if (splash) {
+    splash.classList.add('active');
+    if (auth) auth.classList.remove('active');
+    if (main) main.classList.add('hidden');
+    setTimeout(() => {
+      if (!splash.classList.contains('active')) return;
+      if (savedUser && savedUser.email) {
+        enterApp(savedUser);
+      } else {
+        showAuth();
+      }
+    }, 1800);
+  } else if (savedUser && savedUser.email) {
+    enterApp(savedUser);
   } else {
-    if (splash) {
-      splash.classList.add('active');
-      if (auth) auth.classList.remove('active');
-      if (main) main.classList.add('hidden');
-      splash.addEventListener('click', showAuth);
-      setTimeout(() => {
-        if (splash.classList.contains('active')) showAuth();
-      }, 1200);
-    } else {
-      showAuth();
-    }
+    showAuth();
   }
 
-  // Auth mode toggle (Sign In / Sign Up)
+  // Password eye toggle + mode switcher + logout
   document.addEventListener('click', (e) => {
+    const eyeBtn = e.target.closest('[data-password-toggle="true"], #toggle-password, .toggle-password-btn, button[aria-label*="password" i], button[aria-label*="Password" i]');
+    if (eyeBtn && passEl) {
+      e.preventDefault();
+      e.stopPropagation();
+      const nextType = passEl.type === 'password' ? 'text' : 'password';
+      passEl.type = nextType;
+      eyeBtn.classList.toggle('active', nextType === 'text');
+      return;
+    }
+
     const seg = e.target.closest('#screen-auth .seg-btn[data-auth-mode]');
     if (seg) {
       e.preventDefault();
@@ -131,18 +136,19 @@
       return;
     }
 
-    // Sign out button if present on Profile
     const logoutBtn = e.target.closest('#logout-btn, [data-action="logout"]');
     if (logoutBtn) {
       e.preventDefault();
       try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
       if (emailEl) emailEl.value = '';
-      if (passEl) passEl.value = '';
+      if (passEl) {
+        passEl.value = '';
+        passEl.type = 'password';
+      }
       showAuth();
     }
-  });
+  }, true);
 
-  // Form submission (Sign In & Sign Up)
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -164,7 +170,7 @@
         return;
       }
       if (isSignup && !customName) {
-        showError('Please enter your display name to sign up.');
+        showError('Please enter your full name to sign up.');
         return;
       }
 
