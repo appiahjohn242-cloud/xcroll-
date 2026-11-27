@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0A10" />
+  <title>Xcroll — Global Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-frame">
+    <section id="screen-splash" class="screen screen-splash active">
+      <div class="splash-stars" aria-hidden="true"></div>
+      <div class="splash-center">
+        <div class="emblem-wrap">
+          <svg class="xcroll-emblem" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="80" cy="80" r="72" stroke="#B89EFF" stroke-opacity="0.18" stroke-width="1.2" />
+            <circle cx="80" cy="80" r="54" stroke="#B89EFF" stroke-width="2" stroke-dasharray="6 5" />
+            <path d="M80 26L127 53L127 107L80 134L33 107L33 53Z" stroke="#B89EFF" stroke-opacity="0.42" stroke-width="1.4" />
+            <path d="M80 26L127 107L33 107Z" stroke="#B89EFF" stroke-opacity="0.24" stroke-width="1.2" />
+            <path d="M80 134L127 53L33 53Z" stroke="#B89EFF" stroke-opacity="0.24" stroke-width="1.2" />
+            <circle cx="80" cy="80" r="21" fill="#171326" stroke="#B89EFF" stroke-width="2" />
+            <path d="M80 88.5C80 88.5 69.5 81.8 69.5 75.3C69.5 72.1 72 69.8 75 69.8C77.1 69.8 78.9 70.9 80 72.6C81.1 70.9 82.9 69.8 85 69.8C88 69.8 90.5 72.1 90.5 75.3C90.5 81.8 80 88.5 80 88.5Z" fill="#B89EFF" />
+            <g fill="#B89EFF">
+              <circle cx="80" cy="26" r="10" fill="#181427" stroke="#B89EFF" stroke-width="1.6" />
+              <circle cx="80" cy="23.5" r="2.6" />
+              <path d="M75.5 30.5C75.5 28.3 77.5 27 80 27C82.5 27 84.5 28.3 84.5 30.5" />
+              <circle cx="127" cy="53" r="10" fill="#181427" stroke="#B89EFF" stroke-width="1.6" />
+              <circle cx="127" cy="50.5" r="2.6" />
+              <path d="M122.5 57.5C122.5 55.3 124.5 54 127 54C129.5 54 131.5 55.3 131.5 57.5" />
+              <circle cx="127" cy="107" r="10" fill="#181427" stroke="#B89EFF" stroke-width="1.6" />
+              <circle cx="127" cy="104.5" r="2.6" />
+              <path d="M122.5 111.5C122.5 109.3 124.5 108 127 108C129.5 108 131.5 109.3 131.5 111.5" />
+              <circle cx="80" cy="134" r="10" fill="#181427" stroke="#B89EFF" stroke-width="1.6" />
+              <circle cx="80" cy="131.5" r="2.6" />
+              <path d="M75.5 138.5C75.5 136.3 77.5 135 80 135C82.5 135 84.5 136.3 84.5 138.5" />
+              <circle cx="33" cy="107" r="10" fill="#181427" stroke="#B89EFF" stroke-width="1.6" />
+              <circle cx="33" cy="104.5" r="2.6" />
+              <path d="M28.5 111.5C28.5 109.3 30.5 108 33 108C35.5 108 37.5 109.3 37.5 111.5" />
+              <circle cx="33" cy="53" r="10" fill="#181427" stroke="#B89EFF" stroke-width="1.6" />
+              <circle cx="33" cy="50.5" r="2.6" />
+              <path d="M28.5 57.5C28.5 55.3 30.5 54 33 54C35.5 54 37.5 55.3 37.5 57.5" />
+            </g>
+          </svg>
+        </div>
+        <h1 class="splash-wordmark">Xcroll</h1>
+        <p class="splash-tagline">A calmer corner of the world</p>
+      </div>
+      <div class="splash-footer">
+        <button id="btn-enter-auth" class="btn-primary">Continue to Xcroll</button>
+      </div>
+    </section>
+
+    <section id="screen-auth" class="screen screen-auth">
+      <div class="auth-hero">
+        <span class="eyebrow">GLOBAL COMMUNITY</span>
+        <h2>Welcome to Xcroll</h2>
+        <p class="subtitle">Sign in to connect with creators, ideas, and perspectives from around the world.</p>
+      </div>
+      <div class="card auth-card">
+        <div class="segmented-control" role="tablist">
+          <button type="button" class="seg-btn active" data-auth-mode="signin">Sign In</button>
+          <button type="button" class="seg-btn" data-auth-mode="signup">Sign Up</button>
+        </div>
+        <form id="auth-form" class="stack-md">
+          <div id="auth-name-group" class="field hidden">
+            <label for="auth-name">Full Name</label>
+            <input id="auth-name" type="text" placeholder="e.g. John Appiah" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="auth-email">Email Address</label>
+            <input id="auth-email" type="email" value="appiahjohn242@gmail.com" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" value="••••••••" placeholder="Enter your password" required />
+          </div>
+          <div id="auth-country-group" class="field hidden">
+            <label for="auth-country">Country (optional)</label>
+            <input id="auth-country" type="text" placeholder="e.g. Ghana" />
+          </div>
+          <p id="auth-error" class="error-text hidden"></p>
+          <button type="submit" id="auth-submit-btn" class="btn-primary">Sign In</button>
+        </form>
+        <div class="auth-hint">
+          <span class="dot-lavender"></span>
+          <span>Demo account pre-filled for instant preview</span>
+        </div>
+      </div>
+    </section>
+
+    <main id="app-main" class="app-main hidden">
+      <section id="tab-feed" class="tab-view active">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">XCROLL</span>
+            <h1>Explore</h1>
+            <p class="subtitle">Stories, discoveries, and ideas across the community.</p>
+          </div>
+          <div class="header-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </div>
+        </header>
+        <div class="feed-controls">
+          <div class="segmented-control compact">
+            <button type="button" class="seg-btn active" data-feed-mode="foryou">For You</button>
+            <button type="button" class="seg-btn" data-feed-mode="following">Following</button>
+          </div>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="feed-search" type="search" placeholder="Search posts, people, or #tags..." />
+          </div>
+          <div id="hashtag-bar" class="chip-scroll"></div>
+        </div>
+        <div id="feed-list" class="stack-md"></div>
+      </section>
+
+      <section id="tab-people" class="tab-view">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">GLOBAL COMMUNITY</span>
+            <h1>Find your people</h1>
+            <p class="subtitle">Discover people and perspectives from around the world.</p>
+          </div>
+          <div class="header-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+            </svg>
+          </div>
+        </header>
+        <div class="card hero-card">
+          <div class="hero-orb" aria-hidden="true"></div>
+          <div class="icon-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+            </svg>
+          </div>
+          <h3>A world of new perspectives</h3>
+          <p class="subtitle">Find creators, ideas and conversations that make the world feel a little smaller.</p>
+          <div class="hero-footnote">
+            <span class="dot-lavender"></span>
+            <span>Made for curious minds everywhere</span>
+          </div>
+        </div>
+        <div class="section-row">
+          <div>
+            <h3>People to discover</h3>
+            <p class="muted-sm">Creators and communities from every corner</p>
+          </div>
+          <svg class="accent-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+        <div id="people-list" class="stack-md"></div>
+      </section>
+
+      <section id="tab-create" class="tab-view">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">XCROLL</span>
+            <h1>Create a post</h1>
+          </div>
+          <div class="header-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+            </svg>
+          </div>
+        </header>
+        <form id="create-post-form" class="card composer-card">
+          <div class="composer-author">
+            <div id="composer-avatar" class="avatar-circle">J</div>
+            <div>
+              <strong id="composer-title">Share with the world</strong>
+              <p class="muted-sm">A thought, a moment, a discovery.</p>
+            </div>
+          </div>
+          <textarea id="post-caption" rows="4" placeholder="What are you discovering today?" required></textarea>
+          <label for="post-photo-input" class="photo-dropzone" id="photo-dropzone">
+            <input id="post-photo-input" type="file" accept="image/*" hidden />
+            <div id="photo-placeholder" class="dropzone-empty">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <strong>Add a photo to your moment</strong>
+              <span>Your image preview will appear here.</span>
+            </div>
+            <div id="photo-preview-wrap" class="dropzone-preview hidden">
+              <img id="post-photo-preview" alt="Selected post preview" />
+              <button type="button" id="remove-photo-btn" class="remove-photo-btn" aria-label="Remove image">✕</button>
+            </div>
+          </label>
+          <div class="composer-footer">
+            <button type="button" id="trigger-photo-btn" class="btn-outline-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Photo</span>
+            </button>
+            <button type="submit" class="btn-primary compact">Publish Post</button>
+          </div>
+        </form>
+        <div class="card inspiration-card">
+          <div class="icon-pill round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+            </svg>
+          </div>
+          <div>
+            <strong>A little inspiration</strong>
+            <p class="muted-sm">Share something that could spark a great conversation. Use #hashtags to help others discover it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-activity" class="tab-view">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">YOUR COMMUNITY</span>
+            <h1>Activity</h1>
+          </div>
+          <div class="header-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+            </svg>
+          </div>
+        </header>
+        <div class="card activity-summary-card">
+          <div class="summary-top">
+            <div>
+              <h3 id="activity-greeting">Good to see you</h3>
+              <p class="muted-sm">A live look at likes and comments across Xcroll.</p>
+            </div>
+            <div class="icon-pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+          </div>
+          <div class="stats-split">
+            <div class="stat-box">
+              <span id="stat-likes-count" class="stat-num">0</span>
+              <span class="stat-label">LIKES</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-box">
+              <span id="stat-comments-count" class="stat-num">0</span>
+              <span class="stat-label">COMMENTS</span>
+            </div>
+          </div>
+        </div>
+        <div class="filter-pills" id="activity-filters">
+          <button type="button" class="pill-btn active" data-activity-filter="all">All</button>
+          <button type="button" class="pill-btn" data-activity-filter="likes">Likes</button>
+          <button type="button" class="pill-btn" data-activity-filter="comments">Comments</button>
+        </div>
+        <div class="section-row">
+          <h3>Community activity</h3>
+        </div>
+        <div id="activity-list" class="stack-sm"></div>
+      </section>
+
+      <section id="tab-profile" class="tab-view">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">YOUR SPACE</span>
+            <h1>Profile</h1>
+            <p class="subtitle">A little corner of Xcroll, made yours.</p>
+          </div>
+          <button type="button" id="btn-signout" class="header-badge interactive" title="Sign out" aria-label="Sign out">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </header>
+        <div class="card profile-main-card">
+          <div class="profile-identity">
+            <label for="profile-avatar-input" class="profile-avatar-ring" title="Change profile photo">
+              <input id="profile-avatar-input" type="file" accept="image/*" hidden />
+              <div id="profile-avatar-display" class="profile-avatar-inner">J</div>
+              <span class="camera-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </span>
+            </label>
+            <div class="profile-meta">
+              <h2 id="profile-name">John Appiah</h2>
+              <p id="profile-email" class="muted-sm">appiahjohn242@gmail.com</p>
+              <div class="profile-badges">
+                <span class="tag-pill"><span class="dot-lavender"></span> YOUR PROFILE</span>
+                <button type="button" id="btn-edit-profile" class="btn-ghost-sm">Edit profile</button>
+              </div>
+            </div>
+          </div>
+          <div class="profile-counts">
+            <div><strong id="count-following">0</strong> <span>Following</span></div>
+            <div><strong id="count-followers">0</strong> <span>Followers</span></div>
+            <div><strong id="count-posts">0</strong> <span>Posts</span></div>
+          </div>
+          <hr class="card-divider" />
+          <div class="about-block">
+            <div class="about-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <strong>About</strong>
+            </div>
+            <p id="profile-bio" class="muted-sm">A bio is not available on this account yet.</p>
+          </div>
+        </div>
+        <div class="two-col-grid">
+          <div class="card mini-card" data-open-edit>
+            <div class="icon-pill">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+              </svg>
+            </div>
+            <span class="micro-label">COUNTRY</span>
+            <strong id="profile-country">Not added</strong>
+          </div>
+          <div class="card mini-card" data-open-edit>
+            <div class="icon-pill">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+              </svg>
+            </div>
+            <span class="micro-label">INTERESTS</span>
+            <strong id="profile-interests">Not available</strong>
+          </div>
+        </div>
+        <div class="section-row">
+          <div>
+            <h3>Community posts</h3>
+            <p class="muted-sm">Your posts shared on Xcroll</p>
+          </div>
+          <svg class="accent-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+        </div>
+        <div id="profile-posts-list" class="stack-md"></div>
+      </section>
+
+      <nav class="floating-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-item active" data-tab="feed" aria-label="Explore Feed">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+        </button>
+        <button type="button" class="nav-item" data-tab="people" aria-label="People and Community">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </button>
+        <button type="button" class="nav-item" data-tab="create" aria-label="Create Post">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+          </svg>
+        </button>
+        <button type="button" class="nav-item" data-tab="activity" aria-label="Activity">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+        <button type="button" class="nav-item" data-tab="profile" aria-label="Profile">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </button>
+      </nav>
+    </main>
+
+    <div id="edit-profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="card modal-card">
+        <div class="modal-header">
+          <h3>Edit Profile</h3>
+          <button type="button" id="close-edit-modal" class="btn-ghost-sm">✕</button>
+        </div>
+        <form id="edit-profile-form" class="stack-md">
+          <div class="field">
+            <label for="edit-name">Display Name</label>
+            <input id="edit-name" type="text" required />
+          </div>
+          <div class="field">
+            <label for="edit-bio">About / Bio</label>
+            <textarea id="edit-bio" rows="3" placeholder="Tell the community a little about yourself..."></textarea>
+          </div>
+          <div class="field">
+            <label for="edit-country">Country</label>
+            <input id="edit-country" type="text" placeholder="e.g. Ghana" />
+          </div>
+          <div class="field">
+            <label for="edit-interests">Interests (comma-separated)</label>
+            <input id="edit-interests" type="text" placeholder="e.g. Design, Music, Travel" />
+          </div>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./thebase-client.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
