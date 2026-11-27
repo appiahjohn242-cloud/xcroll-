@@ -1073,80 +1073,143 @@ document.addEventListener('click', (event) => {
   }, 180);
 })();
 
-/* XCROLL_AUTH_PROFILE_FIX_V1 */
-(function fixSplashAndAuthProfile() {
+
+
+/* XCROLL_CLEAN_SPLASH_AUTH_V2 */
+(function initCleanSplashAndAuth() {
+  const splashEl = document.getElementById('screen-splash');
+  const authEl = document.getElementById('screen-auth');
+  const mainEl = document.getElementById('app-main');
+  const authForm = document.getElementById('auth-form');
   const emailInput = document.getElementById('auth-email');
   const passwordInput = document.getElementById('auth-password');
   const nameInput = document.getElementById('auth-name');
-  const authForm = document.getElementById('auth-form');
+  const countryInput = document.getElementById('auth-country');
+  const errorEl = document.getElementById('auth-error');
 
   if (emailInput) emailInput.value = '';
   if (passwordInput) passwordInput.value = '';
 
-  function deriveNameFromEmail(email) {
-    const localPart = String(email || '').split('@')[0] || 'Member';
-    const cleaned = localPart.replace(/[._-]+/g, ' ').trim();
-    if (!cleaned) return 'Member';
-    return cleaned.replace(/w/g, (ch) => ch.toUpperCase());
+  function showAuthScreen() {
+    if (splashEl) splashEl.classList.remove('active');
+    if (mainEl) mainEl.classList.add('hidden');
+    if (authEl) authEl.classList.add('active');
   }
 
-  function applyEnteredIdentity(email, customName) {
-    const cleanEmail = String(email || '').trim().toLowerCase();
-    if (!cleanEmail) return;
-    const derivedName = (customName && customName.trim()) ? customName.trim() : deriveNameFromEmail(cleanEmail);
+  function enterMainApp(userObj) {
+    if (splashEl) splashEl.classList.remove('active');
+    if (authEl) authEl.classList.remove('active');
+    if (mainEl) mainEl.classList.remove('hidden');
 
-    if (window.state && window.state.currentUser) {
-      window.state.currentUser.email = cleanEmail;
-      if (!customName || !customName.trim()) {
-        if (window.state.currentUser.name === 'John Appiah' || !window.state.currentUser.name) {
-          window.state.currentUser.name = derivedName;
-        }
-      } else {
-        window.state.currentUser.name = derivedName;
+    document.querySelectorAll('.tab-view').forEach((v) => {
+      v.classList.toggle('active', v.id === 'tab-explore');
+    });
+    document.querySelectorAll('.floating-nav .nav-item[data-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === 'explore');
+    });
+
+    const pName = document.getElementById('profile-name');
+    const pEmail = document.getElementById('profile-email');
+    const pCountry = document.getElementById('profile-country');
+    const pAvatar = document.getElementById('profile-avatar-display');
+    const cAvatar = document.getElementById('composer-avatar');
+
+    const displayName = (userObj && userObj.name) || 'Member';
+    const displayEmail = (userObj && userObj.email) || '';
+
+    if (pName) pName.textContent = displayName;
+    if (pEmail) pEmail.textContent = displayEmail;
+    if (pCountry && userObj && userObj.country) pCountry.textContent = userObj.country;
+    if (pAvatar && !pAvatar.querySelector('img')) {
+      pAvatar.textContent = displayName.charAt(0).toUpperCase();
+    }
+    if (cAvatar && !cAvatar.querySelector('img')) {
+      cAvatar.textContent = displayName.charAt(0).toUpperCase();
+    }
+  }
+
+  function deriveNameFromEmail(email) {
+    const part = String(email || '').split('@')[0] || 'Member';
+    const words = part.replace(/[._-]+/g, ' ').trim();
+    if (!words) return 'Member';
+    return words.replace(/w/g, (c) => c.toUpperCase());
+  }
+
+  // Show splash briefly on load, then transition smoothly to Auth screen
+  if (splashEl && splashEl.classList.contains('active')) {
+    setTimeout(() => {
+      if (splashEl.classList.contains('active')) {
+        showAuthScreen();
       }
-    }
-
-    const profileNameEl = document.getElementById('profile-name');
-    const profileEmailEl = document.getElementById('profile-email');
-    const avatarEl = document.getElementById('profile-avatar-display');
-    const composerAvatarEl = document.getElementById('composer-avatar');
-
-    const activeName = (window.state && window.state.currentUser && window.state.currentUser.name) || derivedName;
-    if (profileNameEl) profileNameEl.textContent = activeName;
-    if (profileEmailEl) profileEmailEl.textContent = cleanEmail;
-    if (avatarEl && !avatarEl.querySelector('img')) {
-      avatarEl.textContent = activeName.charAt(0).toUpperCase();
-    }
-    if (composerAvatarEl && !composerAvatarEl.querySelector('img')) {
-      composerAvatarEl.textContent = activeName.charAt(0).toUpperCase();
-    }
+    }, 1200);
   }
 
   if (authForm) {
-    authForm.addEventListener('submit', () => {
-      const enteredEmail = emailInput ? emailInput.value : '';
-      const enteredName = nameInput ? nameInput.value : '';
-      setTimeout(() => {
-        applyEnteredIdentity(enteredEmail, enteredName);
-      }, 40);
+    authForm.addEventListener('submit', function handleAuthSubmit(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+      const password = passwordInput ? passwordInput.value : '';
+      const activeSeg = document.querySelector('#screen-auth .seg-btn.active');
+      const isSignup = activeSeg && activeSeg.dataset.authMode === 'signup';
+      const customName = nameInput ? nameInput.value.trim() : '';
+      const country = countryInput ? countryInput.value.trim() : '';
+
+      if (!email || !password) {
+        if (errorEl) {
+          errorEl.textContent = 'Please enter both your email address and password.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (isSignup) {
+        if (!customName) {
+          if (errorEl) {
+            errorEl.textContent = 'Please enter your display name to sign up.';
+            errorEl.classList.remove('hidden');
+          }
+          return;
+        }
+        const photoInput = document.getElementById('signup-photo-input');
+        const videoInput = document.getElementById('signup-video-input');
+        const hasPhoto = Boolean(photoInput && photoInput.files && photoInput.files[0]);
+        const hasVideo = Boolean(videoInput && videoInput.files && videoInput.files[0]);
+        if (!hasPhoto || !hasVideo) {
+          if (errorEl) {
+            errorEl.textContent = 'Please attach both a photo and a short intro video before signing up.';
+            errorEl.classList.remove('hidden');
+          }
+          return;
+        }
+      }
+
+      if (errorEl) errorEl.classList.add('hidden');
+
+      const finalName = customName || deriveNameFromEmail(email);
+      const userObj = {
+        id: 'user_' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
+        name: finalName,
+        email: email,
+        country: country || 'Not added',
+        bio: '',
+        interests: [],
+        following: [],
+        verified: Boolean(isSignup)
+      };
+
+      if (!window.state) window.state = {};
+      window.state.currentUser = userObj;
+      if (!Array.isArray(window.state.users)) window.state.users = [];
+      const existingIdx = window.state.users.findIndex((u) => u && u.email === email);
+      if (existingIdx >= 0) {
+        window.state.users[existingIdx] = Object.assign({}, window.state.users[existingIdx], userObj);
+      } else {
+        window.state.users.unshift(userObj);
+      }
+
+      enterMainApp(userObj);
     }, true);
   }
-
-  // Auto-advance from splash screen without requiring an Enter click
-  const splashScreen = document.getElementById('screen-splash');
-  const authScreen = document.getElementById('screen-auth');
-  const mainScreen = document.getElementById('app-main');
-
-  function autoAdvanceSplash() {
-    if (!splashScreen || !splashScreen.classList.contains('active')) return;
-    splashScreen.classList.remove('active');
-    const hasUser = Boolean(window.state && window.state.currentUser && window.state.currentUser.email);
-    if (hasUser && mainScreen) {
-      mainScreen.classList.remove('hidden');
-    } else if (authScreen) {
-      authScreen.classList.add('active');
-    }
-  }
-
-  setTimeout(autoAdvanceSplash, 1100);
 })();
