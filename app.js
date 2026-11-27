@@ -519,3 +519,21 @@ $$('[data-auth-mode]').forEach((btn) => {
 
   init();
 })();
+
+/* ROCK_SOLID_NAV_HANDLER */
+document.addEventListener('click', (event) => {
+  const navBtn = event.target.closest('.floating-nav .nav-item[data-tab]');
+  if (!navBtn) return;
+  const tabName = navBtn.dataset.tab;
+  if (!tabName) return;
+
+  document.querySelectorAll('.tab-view').forEach((view) => {
+    view.classList.toggle('active', view.id === 'tab-' + tabName);
+  });
+
+  document.querySelectorAll('.floating-nav .nav-item[data-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+});
