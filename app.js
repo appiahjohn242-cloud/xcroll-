@@ -1072,3 +1072,81 @@ document.addEventListener('click', (event) => {
     syncSparkButtons();
   }, 180);
 })();
+
+/* XCROLL_AUTH_PROFILE_FIX_V1 */
+(function fixSplashAndAuthProfile() {
+  const emailInput = document.getElementById('auth-email');
+  const passwordInput = document.getElementById('auth-password');
+  const nameInput = document.getElementById('auth-name');
+  const authForm = document.getElementById('auth-form');
+
+  if (emailInput) emailInput.value = '';
+  if (passwordInput) passwordInput.value = '';
+
+  function deriveNameFromEmail(email) {
+    const localPart = String(email || '').split('@')[0] || 'Member';
+    const cleaned = localPart.replace(/[._-]+/g, ' ').trim();
+    if (!cleaned) return 'Member';
+    return cleaned.replace(/w/g, (ch) => ch.toUpperCase());
+  }
+
+  function applyEnteredIdentity(email, customName) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return;
+    const derivedName = (customName && customName.trim()) ? customName.trim() : deriveNameFromEmail(cleanEmail);
+
+    if (window.state && window.state.currentUser) {
+      window.state.currentUser.email = cleanEmail;
+      if (!customName || !customName.trim()) {
+        if (window.state.currentUser.name === 'John Appiah' || !window.state.currentUser.name) {
+          window.state.currentUser.name = derivedName;
+        }
+      } else {
+        window.state.currentUser.name = derivedName;
+      }
+    }
+
+    const profileNameEl = document.getElementById('profile-name');
+    const profileEmailEl = document.getElementById('profile-email');
+    const avatarEl = document.getElementById('profile-avatar-display');
+    const composerAvatarEl = document.getElementById('composer-avatar');
+
+    const activeName = (window.state && window.state.currentUser && window.state.currentUser.name) || derivedName;
+    if (profileNameEl) profileNameEl.textContent = activeName;
+    if (profileEmailEl) profileEmailEl.textContent = cleanEmail;
+    if (avatarEl && !avatarEl.querySelector('img')) {
+      avatarEl.textContent = activeName.charAt(0).toUpperCase();
+    }
+    if (composerAvatarEl && !composerAvatarEl.querySelector('img')) {
+      composerAvatarEl.textContent = activeName.charAt(0).toUpperCase();
+    }
+  }
+
+  if (authForm) {
+    authForm.addEventListener('submit', () => {
+      const enteredEmail = emailInput ? emailInput.value : '';
+      const enteredName = nameInput ? nameInput.value : '';
+      setTimeout(() => {
+        applyEnteredIdentity(enteredEmail, enteredName);
+      }, 40);
+    }, true);
+  }
+
+  // Auto-advance from splash screen without requiring an Enter click
+  const splashScreen = document.getElementById('screen-splash');
+  const authScreen = document.getElementById('screen-auth');
+  const mainScreen = document.getElementById('app-main');
+
+  function autoAdvanceSplash() {
+    if (!splashScreen || !splashScreen.classList.contains('active')) return;
+    splashScreen.classList.remove('active');
+    const hasUser = Boolean(window.state && window.state.currentUser && window.state.currentUser.email);
+    if (hasUser && mainScreen) {
+      mainScreen.classList.remove('hidden');
+    } else if (authScreen) {
+      authScreen.classList.add('active');
+    }
+  }
+
+  setTimeout(autoAdvanceSplash, 1100);
+})();
