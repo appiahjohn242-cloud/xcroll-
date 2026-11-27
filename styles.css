@@ -1114,3 +1114,97 @@ input:focus, textarea:focus { border-color: var(--lavender); }
   padding: 10px 13px;
   font-size: 0.88rem;
 }
+
+/* XCROLL_SPARK_GATE_V1 */
+.signup-media-gate {
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gate-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.gate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.gate-box {
+  border: 1px dashed var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--lavender);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.gate-box.verified {
+  border-style: solid;
+  border-color: var(--lavender);
+  background: var(--lavender-dim);
+}
+
+.btn-spark-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-obsidian);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-spark-pill.sparked {
+  border-color: rgba(184, 158, 255, 0.45);
+  background: var(--lavender-dim);
+  color: var(--lavender);
+}
+
+.btn-spark-pill.mutual {
+  border-color: var(--lavender);
+  background: var(--lavender);
+  color: #0B0A10;
+  font-weight: 700;
+}
+
+.btn-chat-pill.locked {
+  opacity: 0.42;
+}
+
+.spark-status-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--lavender);
+}

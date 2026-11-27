@@ -90,6 +90,26 @@
               </button>
             </div>
           </div>
+          
+          <div id="signup-media-gate" class="signup-media-gate hidden">
+            <div class="gate-header">
+              <span class="dot-lavender"></span>
+              <strong>Required Verification: Photo + Intro Video</strong>
+            </div>
+            <p class="muted-sm">Capture a clear photo and a short intro clip before entering Xcroll.</p>
+            <div class="gate-grid">
+              <label for="signup-photo-input" class="gate-box" id="signup-photo-box">
+                <input id="signup-photo-input" type="file" accept="image/*" capture="user" hidden />
+                <span id="signup-photo-label">📷 Take Photo</span>
+                <small id="signup-photo-status" class="muted-sm">Required</small>
+              </label>
+              <label for="signup-video-input" class="gate-box" id="signup-video-box">
+                <input id="signup-video-input" type="file" accept="video/*" capture="user" hidden />
+                <span id="signup-video-label">🎥 Intro Video</span>
+                <small id="signup-video-status" class="muted-sm">Required</small>
+              </label>
+            </div>
+          </div>
           <div id="auth-country-group" class="field hidden">
             <label for="auth-country">Country (optional)</label>
             <input id="auth-country" type="text" placeholder="e.g. Ghana" />

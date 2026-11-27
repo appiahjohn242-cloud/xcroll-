@@ -897,3 +897,178 @@ document.addEventListener('click', (event) => {
     fixProfileVideos();
   }, 150);
 })();
+
+/* XCROLL_SPARK_GATE_V1 */
+(function initSparkAndVerificationGate() {
+  // --- Part A: Sign-Up Photo + Video Verification Gate ---
+  const gateEl = document.getElementById('signup-media-gate');
+  const photoInput = document.getElementById('signup-photo-input');
+  const videoInput = document.getElementById('signup-video-input');
+  const photoBox = document.getElementById('signup-photo-box');
+  const videoBox = document.getElementById('signup-video-box');
+  const photoStatus = document.getElementById('signup-photo-status');
+  const videoStatus = document.getElementById('signup-video-status');
+  const authForm = document.getElementById('auth-form');
+  const errorEl = document.getElementById('auth-error');
+
+  let hasPhoto = false;
+  let hasVideo = false;
+  let signupPhotoData = '';
+  let signupVideoData = '';
+
+  function syncGateVisibility() {
+    const activeSeg = document.querySelector('#screen-auth .seg-btn.active');
+    const isSignup = activeSeg && activeSeg.dataset.authMode === 'signup';
+    if (gateEl) gateEl.classList.toggle('hidden', !isSignup);
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#screen-auth .seg-btn')) {
+      setTimeout(syncGateVisibility, 20);
+    }
+  });
+
+  if (photoInput) {
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files && photoInput.files[0];
+      hasPhoto = Boolean(file);
+      if (photoBox) photoBox.classList.toggle('verified', hasPhoto);
+      if (photoStatus) photoStatus.textContent = hasPhoto ? 'Photo ready ✓' : 'Required';
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => { signupPhotoData = String(reader.result || ''); };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  if (videoInput) {
+    videoInput.addEventListener('change', () => {
+      const file = videoInput.files && videoInput.files[0];
+      hasVideo = Boolean(file);
+      if (videoBox) videoBox.classList.toggle('verified', hasVideo);
+      if (videoStatus) videoStatus.textContent = hasVideo ? 'Video ready ✓' : 'Required';
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => { signupVideoData = String(reader.result || ''); };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  if (authForm) {
+    authForm.addEventListener('submit', (e) => {
+      const activeSeg = document.querySelector('#screen-auth .seg-btn.active');
+      const isSignup = activeSeg && activeSeg.dataset.authMode === 'signup';
+      if (!isSignup) return;
+      if (!hasPhoto || !hasVideo) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (errorEl) {
+          errorEl.textContent = 'Please capture both a photo and a short intro video before signing up.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+      setTimeout(() => {
+        if (window.state && window.state.currentUser) {
+          window.state.currentUser.verified = true;
+          if (signupPhotoData) window.state.currentUser.avatar = signupPhotoData;
+          if (signupVideoData) window.state.currentUser.introVideo = signupVideoData;
+        }
+      }, 60);
+    }, true);
+  }
+
+  // --- Part B: Mutual Spark Dating Mode (Chat unlocks only on Mutual Spark) ---
+  const sparkState = {
+    // Members who have already sparked the current user so mutual matching can be tested right away
+    incomingSparks: new Set(['amara', 'sofia']),
+    outgoingSparks: new Set()
+  };
+
+  function showMiniToast(msg) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    clearTimeout(window.__xcrollToastTimer);
+    window.__xcrollToastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+  }
+
+  function isMutualSpark(peerKey) {
+    return sparkState.outgoingSparks.has(peerKey) && sparkState.incomingSparks.has(peerKey);
+  }
+
+  function syncSparkButtons() {
+    const peopleList = document.getElementById('people-list');
+    if (!peopleList) return;
+    const cards = peopleList.querySelectorAll('.card');
+    cards.forEach((card) => {
+      const chatBtn = card.querySelector('.btn-chat-pill[data-open-chat-peer]');
+      const actionsGroup = card.querySelector('.person-actions-group');
+      if (!chatBtn || !actionsGroup) return;
+
+      const peerKey = chatBtn.dataset.openChatPeer;
+      let sparkBtn = actionsGroup.querySelector('.btn-spark-pill');
+      if (!sparkBtn) {
+        sparkBtn = document.createElement('button');
+        sparkBtn.type = 'button';
+        sparkBtn.className = 'btn-spark-pill';
+        sparkBtn.dataset.sparkPeer = peerKey;
+        actionsGroup.insertBefore(sparkBtn, chatBtn);
+      }
+
+      const sent = sparkState.outgoingSparks.has(peerKey);
+      const mutual = isMutualSpark(peerKey);
+
+      sparkBtn.classList.toggle('sparked', sent && !mutual);
+      sparkBtn.classList.toggle('mutual', mutual);
+      sparkBtn.textContent = mutual ? '✨ Mutual' : (sent ? '♥ Sparked' : '♡ Spark');
+
+      chatBtn.classList.toggle('locked', !mutual);
+      chatBtn.dataset.chatLocked = mutual ? 'false' : 'true';
+      chatBtn.title = mutual ? 'Open chat' : 'Mutual Spark required to chat';
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const sparkBtn = e.target.closest('.btn-spark-pill[data-spark-peer]');
+    if (sparkBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const key = sparkBtn.dataset.sparkPeer;
+      if (sparkState.outgoingSparks.has(key)) {
+        sparkState.outgoingSparks.delete(key);
+        showMiniToast('Spark removed');
+      } else {
+        sparkState.outgoingSparks.add(key);
+        if (isMutualSpark(key)) {
+          showMiniToast('✨ Mutual Spark! Direct chat unlocked.');
+        } else {
+          showMiniToast('♥ Spark sent! Chat unlocks when they Spark back.');
+        }
+      }
+      syncSparkButtons();
+      return;
+    }
+
+    const lockedChat = e.target.closest('.btn-chat-pill[data-chat-locked="true"]');
+    if (lockedChat) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showMiniToast('Tap ♡ Spark first — chat unlocks on a Mutual Spark!');
+    }
+  }, true);
+
+  const peopleList = document.getElementById('people-list');
+  if (peopleList) {
+    const obs = new MutationObserver(() => setTimeout(syncSparkButtons, 20));
+    obs.observe(peopleList, { childList: true, subtree: true });
+  }
+
+  setTimeout(() => {
+    syncGateVisibility();
+    syncSparkButtons();
+  }, 180);
+})();
