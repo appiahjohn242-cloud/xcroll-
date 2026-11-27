@@ -546,3 +546,241 @@
   renderPeople();
   renderProfile();
 })();
+
+/* STEP3_TOP_PROFILE_AND_MESSAGES */
+(function initXcrollStep3TopProfileAndMessages() {
+  const CHAT_STORE_KEY = 'xcroll_chat_threads_v1';
+
+  const DEFAULT_THREADS = {
+    amara: {
+      handle: 'amara',
+      name: 'Amara Okafor',
+      country: 'Nigeria',
+      messages: [
+        { sender: 'them', text: 'Hey! Welcome to Xcroll — excited to see what you share.', time: '2m ago' }
+      ]
+    },
+    kenji: {
+      handle: 'kenji',
+      name: 'Kenji Takahashi',
+      country: 'Japan',
+      messages: [
+        { sender: 'them', text: 'Great connecting with you on the community feed!', time: '1h ago' }
+      ]
+    },
+    sofia: {
+      handle: 'sofia',
+      name: 'Sofia Alvarez',
+      country: 'Colombia',
+      messages: []
+    }
+  };
+
+  function loadThreads() {
+    try {
+      const raw = localStorage.getItem(CHAT_STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return Object.assign({}, DEFAULT_THREADS, parsed);
+      }
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULT_THREADS));
+  }
+
+  function saveThreads(threads) {
+    try {
+      localStorage.setItem(CHAT_STORE_KEY, JSON.stringify(threads));
+    } catch (_) {}
+  }
+
+  let threads = loadThreads();
+  let activeHandle = null;
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function syncTopAvatarPill() {
+    const pName = document.getElementById('profile-name');
+    const name = (pName && pName.textContent.trim()) || 'Profile';
+    const initialEl = document.getElementById('top-avatar-initial');
+    const labelEl = document.getElementById('top-avatar-label');
+    if (initialEl) initialEl.textContent = name.charAt(0).toUpperCase();
+    if (labelEl) labelEl.textContent = name.split(' ')[0];
+  }
+
+  function setActiveView(tabName) {
+    document.querySelectorAll('.tab-view').forEach((v) => {
+      v.classList.toggle('active', v.id === 'tab-' + tabName);
+    });
+    document.querySelectorAll('.floating-nav .nav-item[data-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tabName);
+    });
+    const topBtn = document.getElementById('top-profile-trigger');
+    if (topBtn) topBtn.classList.toggle('active', tabName === 'profile');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function enhancePeopleCardsWithChat() {
+    const peopleList = document.getElementById('people-list');
+    if (!peopleList) return;
+    peopleList.querySelectorAll('.person-card').forEach((card) => {
+      if (card.querySelector('[data-open-thread]')) return;
+      const followBtn = card.querySelector('[data-toggle-follow]');
+      if (!followBtn) return;
+      const handle = followBtn.dataset.toggleFollow;
+      const nameEl = card.querySelector('strong');
+      const name = nameEl ? nameEl.textContent.trim() : handle;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'person-actions-row';
+      followBtn.parentNode.insertBefore(wrap, followBtn);
+      wrap.appendChild(followBtn);
+
+      const chatBtn = document.createElement('button');
+      chatBtn.type = 'button';
+      chatBtn.className = 'btn-chat-icon';
+      chatBtn.dataset.openThread = handle;
+      chatBtn.dataset.peerName = name;
+      chatBtn.title = 'Message ' + name;
+      chatBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+      wrap.appendChild(chatBtn);
+    });
+  }
+
+  function renderInbox() {
+    const inboxView = document.getElementById('messages-inbox-view');
+    const threadView = document.getElementById('messages-thread-view');
+    const listEl = document.getElementById('chat-threads-list');
+    if (!listEl) return;
+
+    if (inboxView) inboxView.classList.remove('hidden');
+    if (threadView) threadView.classList.add('hidden');
+    activeHandle = null;
+
+    const allThreads = Object.values(threads);
+    listEl.innerHTML = allThreads.map((t) => {
+      const last = t.messages && t.messages.length ? t.messages[t.messages.length - 1] : null;
+      const preview = last ? (last.sender === 'me' ? 'You: ' + last.text : last.text) : 'Tap to start a conversation';
+      const time = last ? last.time : 'New';
+      return `
+        <article class="card thread-row-card" data-open-thread="${esc(t.handle)}" data-peer-name="${esc(t.name)}">
+          <div class="thread-row-left">
+            <div class="avatar-circle">${esc(t.name.charAt(0).toUpperCase())}</div>
+            <div>
+              <strong>${esc(t.name)}</strong>
+              <div class="muted-sm thread-preview-text">${esc(preview)}</div>
+            </div>
+          </div>
+          <span class="muted-sm">${esc(time)}</span>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function openThread(handle, peerName) {
+    if (!threads[handle]) {
+      threads[handle] = {
+        handle,
+        name: peerName || handle,
+        country: 'Global',
+        messages: []
+      };
+      saveThreads(threads);
+    }
+
+    activeHandle = handle;
+    setActiveView('messages');
+
+    const inboxView = document.getElementById('messages-inbox-view');
+    const threadView = document.getElementById('messages-thread-view');
+    const nameEl = document.getElementById('chat-active-name');
+    const subEl = document.getElementById('chat-active-sub');
+    const boxEl = document.getElementById('chat-messages-box');
+
+    if (inboxView) inboxView.classList.add('hidden');
+    if (threadView) threadView.classList.remove('hidden');
+    if (nameEl) nameEl.textContent = threads[handle].name;
+    if (subEl) subEl.textContent = '@' + handle + ' · ' + (threads[handle].country || 'Community');
+
+    if (boxEl) {
+      const msgs = threads[handle].messages || [];
+      if (!msgs.length) {
+        boxEl.innerHTML = '<p class="muted-sm" style="text-align:center;margin:auto 0;">Say hello to ' + esc(threads[handle].name) + '!</p>';
+      } else {
+        boxEl.innerHTML = msgs.map((m) => `
+          <div class="chat-bubble ${m.sender === 'me' ? 'outgoing' : 'incoming'}">
+            <div>${esc(m.text)}</div>
+            <small>${esc(m.time || 'Just now')}</small>
+          </div>
+        `).join('');
+        boxEl.scrollTop = boxEl.scrollHeight;
+      }
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#top-profile-trigger')) {
+      e.preventDefault();
+      syncTopAvatarPill();
+      setActiveView('profile');
+      return;
+    }
+
+    const msgNav = e.target.closest('.floating-nav .nav-item[data-tab="messages"]');
+    if (msgNav) {
+      e.preventDefault();
+      setActiveView('messages');
+      renderInbox();
+      return;
+    }
+
+    const threadTrigger = e.target.closest('[data-open-thread]');
+    if (threadTrigger) {
+      e.preventDefault();
+      openThread(threadTrigger.dataset.openThread, threadTrigger.dataset.peerName);
+      return;
+    }
+
+    if (e.target.closest('#chat-back-btn')) {
+      e.preventDefault();
+      renderInbox();
+    }
+  }, true);
+
+  const chatForm = document.getElementById('chat-send-form');
+  if (chatForm) {
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeHandle) return;
+      const input = document.getElementById('chat-message-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+
+      threads[activeHandle].messages.push({
+        sender: 'me',
+        text,
+        time: 'Just now'
+      });
+      saveThreads(threads);
+      if (input) input.value = '';
+      openThread(activeHandle, threads[activeHandle].name);
+    });
+  }
+
+  const peopleList = document.getElementById('people-list');
+  if (peopleList) {
+    const obs = new MutationObserver(() => enhancePeopleCardsWithChat());
+    obs.observe(peopleList, { childList: true });
+  }
+
+  setInterval(syncTopAvatarPill, 800);
+  setTimeout(() => {
+    syncTopAvatarPill();
+    enhancePeopleCardsWithChat();
+    renderInbox();
+  }, 150);
+})();
