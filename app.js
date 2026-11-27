@@ -697,3 +697,203 @@ document.addEventListener('click', (event) => {
   }
   setTimeout(applyMediaFilterToCards, 150);
 })();
+
+/* XCROLL_CHAT_V1 */
+(function initXcrollChatAndProfileMedia() {
+  const modal = document.getElementById('chat-modal');
+  const closeBtn = document.getElementById('close-chat-modal');
+  const tabsWrap = document.getElementById('chat-peer-tabs');
+  const listEl = document.getElementById('chat-messages-list');
+  const formEl = document.getElementById('chat-send-form');
+  const inputEl = document.getElementById('chat-message-input');
+  const peerNameEl = document.getElementById('chat-peer-name');
+  const peerAvatarEl = document.getElementById('chat-peer-avatar');
+  const peerStatusEl = document.getElementById('chat-peer-status');
+  const peopleListEl = document.getElementById('people-list');
+  const profilePostsEl = document.getElementById('profile-posts-list');
+
+  const threads = {
+    amara: [
+      { sender: 'peer', text: 'Hey! Welcome to Xcroll — what are you working on today?', time: 'Just now' }
+    ],
+    kenji: [
+      { sender: 'peer', text: 'Loving the calm vibe here. Found any cool clips lately?', time: '5m ago' }
+    ],
+    sofia: [
+      { sender: 'peer', text: 'Hey there! Always down to chat about ideas and travel.', time: '12m ago' }
+    ]
+  };
+
+  let activePeerKey = 'amara';
+
+  function getPeers() {
+    const stateUsers = (window.state && Array.isArray(window.state.users)) ? window.state.users : [];
+    const currentId = window.state && window.state.currentUser ? window.state.currentUser.id : '';
+    const others = stateUsers.filter((u) => u && u.id !== currentId);
+    if (others.length > 0) {
+      return others.map((u) => {
+        const key = String(u.id || u.name || 'peer').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!threads[key]) {
+          threads[key] = [
+            { sender: 'peer', text: `Hi! Great connecting with you on Xcroll.`, time: 'Now' }
+          ];
+        }
+        return {
+          key,
+          name: u.name || 'Creator',
+          subtitle: u.country ? `${u.country} · Xcroll` : 'Xcroll Member',
+          initial: (u.name || 'C').trim().charAt(0).toUpperCase()
+        };
+      });
+    }
+    return [
+      { key: 'amara', name: 'Amara Okafor', subtitle: 'Lagos · Xcroll', initial: 'A' },
+      { key: 'kenji', name: 'Kenji Takahashi', subtitle: 'Kyoto · Xcroll', initial: 'K' },
+      { key: 'sofia', name: 'Sofia Lindqvist', subtitle: 'Stockholm · Xcroll', initial: 'S' }
+    ];
+  }
+
+  function renderChatModal() {
+    if (!modal) return;
+    const peers = getPeers();
+    if (!peers.some((p) => p.key === activePeerKey) && peers[0]) {
+      activePeerKey = peers[0].key;
+    }
+    const activePeer = peers.find((p) => p.key === activePeerKey) || peers[0];
+    if (activePeer) {
+      if (peerNameEl) peerNameEl.textContent = activePeer.name;
+      if (peerAvatarEl) peerAvatarEl.textContent = activePeer.initial;
+      if (peerStatusEl) peerStatusEl.textContent = activePeer.subtitle;
+    }
+
+    if (tabsWrap) {
+      tabsWrap.innerHTML = peers.map((p) =>
+        `<button type="button" class="chat-peer-chip ${p.key === activePeerKey ? 'active' : ''}" data-chat-peer="${p.key}">${p.name.split(' ')[0]}</button>`
+      ).join('');
+    }
+
+    const messages = threads[activePeerKey] || [];
+    if (listEl) {
+      listEl.innerHTML = messages.map((m) =>
+        `<div class="chat-bubble ${m.sender === 'me' ? 'outgoing' : 'incoming'}">
+          <span>${m.text.replace(/</g, '&lt;')}</span>
+          <span class="chat-bubble-meta">${m.time}</span>
+        </div>`
+      ).join('');
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+  }
+
+  function openChat(peerKey) {
+    if (!modal) return;
+    if (peerKey) activePeerKey = peerKey;
+    modal.classList.remove('hidden');
+    renderChatModal();
+    if (inputEl) setTimeout(() => inputEl.focus(), 60);
+  }
+
+  function closeChat() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+  }
+
+  function decoratePeopleCards() {
+    if (!peopleListEl) return;
+    const cards = peopleListEl.querySelectorAll('.card');
+    const peers = getPeers();
+    cards.forEach((card, idx) => {
+      if (card.querySelector('.btn-chat-pill')) return;
+      const followBtn = card.querySelector('.btn-outline-pill');
+      if (!followBtn) return;
+      const peer = peers[idx] || peers[0];
+      const peerKey = peer ? peer.key : 'amara';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'person-actions-group';
+      followBtn.parentNode.insertBefore(wrapper, followBtn);
+      wrapper.appendChild(followBtn);
+
+      const chatBtn = document.createElement('button');
+      chatBtn.type = 'button';
+      chatBtn.className = 'btn-chat-pill';
+      chatBtn.setAttribute('aria-label', 'Message creator');
+      chatBtn.setAttribute('title', 'Message');
+      chatBtn.dataset.openChatPeer = peerKey;
+      chatBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+      wrapper.appendChild(chatBtn);
+    });
+  }
+
+  function fixProfileVideos() {
+    if (!profilePostsEl) return;
+    const posts = Array.isArray(window.state && window.state.posts) ? window.state.posts : [];
+    const currentId = window.state && window.state.currentUser ? window.state.currentUser.id : '';
+    const myPosts = posts.filter((p) => p && p.authorId === currentId);
+    const cards = profilePostsEl.querySelectorAll('.card');
+    cards.forEach((card, idx) => {
+      const post = myPosts[idx];
+      const img = card.querySelector('img');
+      if (!post || !img) return;
+      const isVideo = (post.mediaType && post.mediaType.startsWith('video/')) ||
+        (typeof post.photo === 'string' && post.photo.startsWith('data:video/'));
+      if (isVideo && post.photo) {
+        const vid = document.createElement('video');
+        vid.src = post.photo;
+        vid.controls = true;
+        vid.playsinline = true;
+        vid.loop = true;
+        vid.preload = 'metadata';
+        vid.style.width = '100%';
+        vid.style.maxHeight = '260px';
+        vid.style.borderRadius = '14px';
+        vid.style.marginTop = '8px';
+        img.replaceWith(vid);
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const openTrigger = e.target.closest('[data-open-chat-peer]');
+    if (openTrigger) {
+      e.preventDefault();
+      openChat(openTrigger.dataset.openChatPeer);
+      return;
+    }
+    const peerChip = e.target.closest('.chat-peer-chip[data-chat-peer]');
+    if (peerChip) {
+      e.preventDefault();
+      activePeerKey = peerChip.dataset.chatPeer;
+      renderChatModal();
+    }
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeChat);
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeChat();
+    });
+  }
+
+  if (formEl && inputEl) {
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      if (!threads[activePeerKey]) threads[activePeerKey] = [];
+      threads[activePeerKey].push({ sender: 'me', text, time: 'Just now' });
+      inputEl.value = '';
+      renderChatModal();
+    });
+  }
+
+  const obs = new MutationObserver(() => {
+    decoratePeopleCards();
+    fixProfileVideos();
+  });
+  if (peopleListEl) obs.observe(peopleListEl, { childList: true, subtree: true });
+  if (profilePostsEl) obs.observe(profilePostsEl, { childList: true, subtree: true });
+
+  setTimeout(() => {
+    decoratePeopleCards();
+    fixProfileVideos();
+  }, 150);
+})();

@@ -454,6 +454,28 @@
       </div>
     </div>
 
+    
+    <div id="chat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Direct Chat">
+      <div class="card modal-card chat-modal-card">
+        <div class="modal-header">
+          <div class="chat-peer-info">
+            <div id="chat-peer-avatar" class="avatar-circle chat-avatar-sm">A</div>
+            <div>
+              <h3 id="chat-peer-name">Community Chat</h3>
+              <span id="chat-peer-status" class="muted-sm">Active on Xcroll</span>
+            </div>
+          </div>
+          <button type="button" id="close-chat-modal" class="btn-ghost-sm">✕</button>
+        </div>
+        <div id="chat-peer-tabs" class="chat-peer-tabs"></div>
+        <div id="chat-messages-list" class="chat-messages-list"></div>
+        <form id="chat-send-form" class="chat-composer-row">
+          <input id="chat-message-input" type="text" placeholder="Write a message..." autocomplete="off" required />
+          <button type="submit" class="btn-primary compact">Send</button>
+        </form>
+      </div>
+    </div>
+  
     <div id="toast" class="toast hidden"></div>
   </div>
 
