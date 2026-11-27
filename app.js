@@ -804,3 +804,12 @@
   mountPill();
   document.addEventListener('DOMContentLoaded', mountPill);
 })();
+
+/* TOP_STUDIO_CHIP_WIRE */
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#top-studio-chip')) {
+    e.preventDefault();
+    const profileBtn = document.getElementById('top-profile-trigger');
+    if (profileBtn) profileBtn.click();
+  }
+});
