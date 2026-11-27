@@ -969,3 +969,47 @@ input:focus, textarea:focus { border-color: var(--lavender); }
 .chat-send-row input {
   flex: 1;
 }
+
+/* XCROLL_STEP3_FIX_V2 */
+#app-main:not(.hidden) .xcroll-top-bar {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 4px;
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 20;
+}
+
+.thread-row-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.thread-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.thread-row-left > div:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.thread-preview-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.thread-row-card > span.muted-sm {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
