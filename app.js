@@ -538,549 +538,116 @@ document.addEventListener('click', (event) => {
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
 
+/* STEP1_LANDING_AUTH */
+(function initStep1LandingAndAuth() {
+  const splash = document.getElementById('screen-splash');
+  const auth = document.getElementById('screen-auth');
+  const main = document.getElementById('app-main');
+  const form = document.getElementById('auth-form');
+  const emailEl = document.getElementById('auth-email');
+  const passEl = document.getElementById('auth-password');
+  const nameEl = document.getElementById('auth-name');
+  const countryEl = document.getElementById('auth-country');
+  const errEl = document.getElementById('auth-error');
 
-/* XCROLL_MONETIZED_COMMUNITY_V1 */
-(function initXcrollApp() {
-  const splashEl = document.getElementById('screen-splash');
-  const authEl = document.getElementById('screen-auth');
-  const mainEl = document.getElementById('app-main');
-  const authForm = document.getElementById('auth-form');
-  const emailInput = document.getElementById('auth-email');
-  const passwordInput = document.getElementById('auth-password');
-  const nameInput = document.getElementById('auth-name');
-  const countryInput = document.getElementById('auth-country');
-  const errorEl = document.getElementById('auth-error');
+  if (emailEl) emailEl.value = '';
+  if (passEl) passEl.value = '';
 
-  if (emailInput) emailInput.value = '';
-  if (passwordInput) passwordInput.value = '';
+  function openAuthScreen() {
+    if (splash) splash.classList.remove('active');
+    if (main) main.classList.add('hidden');
+    if (auth) auth.classList.add('active');
+  }
 
-  const DEMO_POSTS = [
-    {
-      id: 'p1',
-      author: 'Amara Okafor',
-      handle: 'amara',
-      country: 'Nigeria',
-      timeAgo: '24m ago',
-      caption: 'Golden hour street rhythm in Lagos — why slow mornings still win. #community #travel',
-      mediaUrl: '',
-      mediaType: '',
-      monetized: true,
-      views: 142,
-      likes: 19,
-      comments: []
-    },
-    {
-      id: 'p2',
-      author: 'Kenji Takahashi',
-      handle: 'kenji',
-      country: 'Japan',
-      timeAgo: '1h ago',
-      caption: 'Quiet rain outside a small neighborhood studio. Sharing the calm before editing. #minimal #creator',
-      mediaUrl: '',
-      mediaType: '',
-      monetized: true,
-      views: 96,
-      likes: 14,
-      comments: []
+  function formatNameFromEmail(email) {
+    const base = String(email || '').split('@')[0] || 'Member';
+    const clean = base.replace(/[._-]+/g, ' ').trim();
+    return clean ? clean.replace(/\b\w/g, (m) => m.toUpperCase()) : 'Member';
+  }
+
+  function applyIdentity(email, customName, country) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const displayName = (customName && customName.trim()) ? customName.trim() : formatNameFromEmail(cleanEmail);
+
+    if (window.state && window.state.currentUser) {
+      window.state.currentUser.email = cleanEmail;
+      window.state.currentUser.name = displayName;
+      if (country && country.trim()) window.state.currentUser.country = country.trim();
     }
-  ];
-
-  const appState = {
-    currentUser: null,
-    posts: DEMO_POSTS.slice(),
-    activeFeedTab: 'for-you',
-    activeMediaFilter: 'all',
-    activeHashtag: 'all',
-    searchQuery: '',
-    followingHandles: new Set()
-  };
-
-  window.xcrollState = appState;
-
-  function deriveNameFromEmail(email) {
-    const local = String(email || '').split('@')[0] || 'Creator';
-    const cleaned = local.replace(/[._-]+/g, ' ').trim();
-    if (!cleaned) return 'Creator';
-    return cleaned.replace(/w/g, (c) => c.toUpperCase());
-  }
-
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.remove('hidden');
-    clearTimeout(window.__xcrollToastTimer);
-    window.__xcrollToastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
-  }
-
-  function showAuthScreen() {
-    if (splashEl) splashEl.classList.remove('active');
-    if (mainEl) mainEl.classList.add('hidden');
-    if (authEl) authEl.classList.add('active');
-  }
-
-  function syncProfileUI() {
-    const user = appState.currentUser;
-    if (!user) return;
 
     const pName = document.getElementById('profile-name');
     const pEmail = document.getElementById('profile-email');
     const pCountry = document.getElementById('profile-country');
     const pAvatar = document.getElementById('profile-avatar-display');
     const cAvatar = document.getElementById('composer-avatar');
-    const statFollowing = document.getElementById('stat-following');
-    const statPosts = document.getElementById('stat-posts');
 
-    if (pName) pName.textContent = user.name;
-    if (pEmail) pEmail.textContent = user.email;
-    if (pCountry) pCountry.textContent = user.country || 'Not added';
-    if (pAvatar && !pAvatar.querySelector('img')) {
-      pAvatar.textContent = user.name.charAt(0).toUpperCase();
-    }
-    if (cAvatar && !cAvatar.querySelector('img')) {
-      cAvatar.textContent = user.name.charAt(0).toUpperCase();
-    }
-    if (statFollowing) statFollowing.textContent = String(appState.followingHandles.size);
-
-    const myPosts = appState.posts.filter((p) => p.handle === user.handle);
-    if (statPosts) statPosts.textContent = String(myPosts.length);
-
-    renderCreatorEarningsCard(myPosts);
-    renderProfilePosts(myPosts);
+    if (pName) pName.textContent = displayName;
+    if (pEmail) pEmail.textContent = cleanEmail;
+    if (pCountry && country && country.trim()) pCountry.textContent = country.trim();
+    if (pAvatar && !pAvatar.querySelector('img')) pAvatar.textContent = displayName.charAt(0).toUpperCase();
+    if (cAvatar && !cAvatar.querySelector('img')) cAvatar.textContent = displayName.charAt(0).toUpperCase();
   }
 
-  function renderCreatorEarningsCard(myPosts) {
-    const profileTab = document.getElementById('tab-profile');
-    if (!profileTab) return;
-
-    const monetizedCount = myPosts.filter((p) => p.monetized).length;
-    const totalViews = myPosts.reduce((sum, p) => sum + (Number(p.views) || 0), 0);
-    // Conservative illustrative creator estimate ($0.40 per 1,000 views after 50/50 split)
-    const estEarnings = ((totalViews / 1000) * 0.4).toFixed(2);
-
-    let card = document.getElementById('creator-earnings-card');
-    if (!card) {
-      card = document.createElement('div');
-      card.id = 'creator-earnings-card';
-      card.className = 'card creator-earn-card';
-      const postsSection = document.getElementById('profile-posts-list');
-      if (postsSection && postsSection.parentElement) {
-        postsSection.parentElement.insertBefore(card, postsSection);
-      } else {
-        profileTab.appendChild(card);
-      }
-    }
-
-    card.innerHTML = `
-      <div class="creator-earn-top">
-        <div>
-          <strong>Creator Studio (50/50 Split)</strong>
-          <p class="muted-sm">Monetize posts from Day 1 &amp; track view performance.</p>
-        </div>
-        <button type="button" id="open-earn-course-btn" class="btn-outline-pill">Earn Guide</button>
-      </div>
-      <div class="creator-earn-metrics">
-        <div class="earn-metric-box">
-          <strong>${monetizedCount}</strong>
-          <span>Monetized</span>
-        </div>
-        <div class="earn-metric-box">
-          <strong>${totalViews}</strong>
-          <span>Post Views</span>
-        </div>
-        <div class="earn-metric-box">
-          <strong>$${estEarnings}</strong>
-          <span>Est. Share</span>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderProfilePosts(myPosts) {
-    const container = document.getElementById('profile-posts-list');
-    if (!container) return;
-    if (!myPosts.length) {
-      container.innerHTML = '<div class="card empty-card"><p class="muted-sm">No posts shared yet. Create a photo or clip and toggle Monetize to start.</p></div>';
-      return;
-    }
-    container.innerHTML = myPosts.map((post) => {
-      const mediaHtml = post.mediaUrl
-        ? (post.mediaType && post.mediaType.startsWith('video/')
-            ? `<div class="post-media-box"><video src="${post.mediaUrl}" controls playsinline loop preload="metadata"></video></div>`
-            : `<div class="post-media-box"><img src="${post.mediaUrl}" alt="Post media" /></div>`)
-        : '';
-      return `
-        <article class="card post-card">
-          <p class="post-caption">${escapeHtml(post.caption)}</p>
-          ${mediaHtml}
-          <div class="post-meta-row muted-sm">
-            <span>${post.timeAgo}</span>
-            <span>·</span>
-            <span>${post.views} views</span>
-            ${post.monetized ? '<span>·</span><span class="badge-pill">Monetized 50/50</span>' : ''}
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
-  function renderHashtagChips() {
-    const bar = document.getElementById('hashtag-bar');
-    if (!bar) return;
-    const tags = ['all', 'community', 'travel', 'minimal', 'creator'];
-    bar.innerHTML = tags.map((t) => `
-      <button type="button" class="chip ${appState.activeHashtag === t ? 'active' : ''}" data-hashtag="${t}">
-        ${t === 'all' ? 'All topics' : '#' + t}
-      </button>
-    `).join('');
-  }
-
-  function renderFeed() {
-    const list = document.getElementById('feed-list');
-    if (!list) return;
-
-    const filtered = appState.posts.filter((post) => {
-      if (appState.activeFeedTab === 'following' && !appState.followingHandles.has(post.handle)) {
-        return false;
-      }
-      if (appState.activeMediaFilter === 'video') {
-        if (!post.mediaType || !post.mediaType.startsWith('video/')) return false;
-      } else if (appState.activeMediaFilter === 'photo') {
-        if (!post.mediaUrl || (post.mediaType && post.mediaType.startsWith('video/'))) return false;
-      }
-      if (appState.activeHashtag !== 'all') {
-        const tagText = '#' + appState.activeHashtag.toLowerCase();
-        if (!post.caption.toLowerCase().includes(tagText)) return false;
-      }
-      if (appState.searchQuery) {
-        const q = appState.searchQuery.toLowerCase();
-        const hit = post.caption.toLowerCase().includes(q) || post.author.toLowerCase().includes(q);
-        if (!hit) return false;
-      }
-      return true;
-    });
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="card empty-card"><p class="muted-sm">No matching posts yet. Switch filters or publish a new post.</p></div>';
-      return;
-    }
-
-    list.innerHTML = filtered.map((post) => {
-      const isFollowing = appState.followingHandles.has(post.handle);
-      const mediaHtml = post.mediaUrl
-        ? (post.mediaType && post.mediaType.startsWith('video/')
-            ? `<div class="post-media-box"><video src="${post.mediaUrl}" controls playsinline loop preload="metadata"></video></div>`
-            : `<div class="post-media-box"><img src="${post.mediaUrl}" alt="Post media" /></div>`)
-        : '';
-
-      const adSlotHtml = post.monetized
-        ? `<div class="xcroll-320x50-slot" data-ad-post="${post.id}">
-            <span class="xcroll-320x50-badge">AD · 320×50</span>
-            <span>Creator Monetized Slot (50/50 Share)</span>
-          </div>`
-        : '';
-
-      return `
-        <article class="card post-card" data-post-id="${post.id}">
-          <div class="post-head">
-            <div class="post-author-wrap">
-              <div class="avatar-circle sm">${escapeHtml(post.author.charAt(0).toUpperCase())}</div>
-              <div>
-                <strong>${escapeHtml(post.author)}</strong>
-                <div class="muted-sm">${escapeHtml(post.country || 'Global')} · ${escapeHtml(post.timeAgo)} · ${post.views} views</div>
-              </div>
-            </div>
-            ${appState.currentUser && post.handle !== appState.currentUser.handle
-              ? `<button type="button" class="btn-outline-pill ${isFollowing ? 'active' : ''}" data-follow-handle="${post.handle}">${isFollowing ? 'Following' : '+ Follow'}</button>`
-              : (post.monetized ? '<span class="badge-pill">Monetized</span>' : '')}
-          </div>
-          <p class="post-caption">${escapeHtml(post.caption)}</p>
-          ${mediaHtml}
-          ${adSlotHtml}
-          <div class="post-actions">
-            <button type="button" class="action-btn" data-like-post="${post.id}">♥ <span>${post.likes}</span></button>
-            <button type="button" class="action-btn" data-share-post="${post.id}">Share</button>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  function enterMainApp(userObj) {
-    appState.currentUser = userObj;
-    if (splashEl) splashEl.classList.remove('active');
-    if (authEl) authEl.classList.remove('active');
-    if (mainEl) mainEl.classList.remove('hidden');
-
-    document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === 'tab-explore'));
-    document.querySelectorAll('.floating-nav .nav-item[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'explore'));
-
-    renderHashtagChips();
-    renderFeed();
-    syncProfileUI();
-  }
-
-  // Auto-advance splash screen without requiring a button tap
-  if (splashEl && splashEl.classList.contains('active')) {
+  // Show splash briefly on initial load before opening Sign In / Sign Up
+  if (splash) {
+    splash.classList.add('active');
+    if (main) main.classList.add('hidden');
+    if (auth) auth.classList.remove('active');
     setTimeout(() => {
-      if (splashEl.classList.contains('active')) {
-        showAuthScreen();
+      if (splash.classList.contains('active')) {
+        openAuthScreen();
       }
-    }, 1000);
+    }, 1300);
   }
 
-  // Auth Sign In / Sign Up
-  if (authForm) {
-    authForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
-      const password = passwordInput ? passwordInput.value : '';
+  // Handle Sign In & Sign Up reliably
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+      const pass = passEl ? passEl.value : '';
       const activeSeg = document.querySelector('#screen-auth .seg-btn.active');
       const isSignup = activeSeg && activeSeg.dataset.authMode === 'signup';
-      const customName = nameInput ? nameInput.value.trim() : '';
-      const country = countryInput ? countryInput.value.trim() : '';
+      const customName = nameEl ? nameEl.value.trim() : '';
+      const country = countryEl ? countryEl.value.trim() : '';
 
-      if (!email || !password) {
-        if (errorEl) {
-          errorEl.textContent = 'Please enter your email and password.';
-          errorEl.classList.remove('hidden');
+      if (!email || !pass) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (errEl) {
+          errEl.textContent = 'Please enter both your email and password.';
+          errEl.classList.remove('hidden');
         }
         return;
       }
 
-      if (errorEl) errorEl.classList.add('hidden');
-      const finalName = customName || deriveNameFromEmail(email);
-      const handle = finalName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'member';
-
-      enterMainApp({
-        name: finalName,
-        handle,
-        email,
-        country: country || 'Ghana'
-      });
-      showToast(isSignup ? 'Welcome to Xcroll! Start posting & earning.' : 'Signed in to Xcroll.');
-    });
-  }
-
-  // Segmented toggle on Auth screen
-  document.addEventListener('click', (e) => {
-    const segBtn = e.target.closest('#screen-auth .seg-btn');
-    if (segBtn) {
-      document.querySelectorAll('#screen-auth .seg-btn').forEach((b) => b.classList.toggle('active', b === segBtn));
-      const isSignup = segBtn.dataset.authMode === 'signup';
-      const nameGroup = document.getElementById('auth-name-group');
-      const countryGroup = document.getElementById('auth-country-group');
-      const submitBtn = document.getElementById('auth-submit-btn');
-      if (nameGroup) nameGroup.classList.toggle('hidden', !isSignup);
-      if (countryGroup) countryGroup.classList.toggle('hidden', !isSignup);
-      if (submitBtn) submitBtn.textContent = isSignup ? 'Create Account' : 'Sign In';
-      return;
-    }
-
-    // Feed For You / Following toggle
-    const feedTabBtn = e.target.closest('.feed-tab-btn[data-feed-tab]');
-    if (feedTabBtn) {
-      appState.activeFeedTab = feedTabBtn.dataset.feedTab;
-      document.querySelectorAll('.feed-tab-btn').forEach((b) => b.classList.toggle('active', b === feedTabBtn));
-      renderFeed();
-      return;
-    }
-
-    // Media filter pills
-    const mediaPill = e.target.closest('.media-pill[data-media-filter]');
-    if (mediaPill) {
-      appState.activeMediaFilter = mediaPill.dataset.mediaFilter;
-      document.querySelectorAll('.media-pill').forEach((b) => b.classList.toggle('active', b === mediaPill));
-      renderFeed();
-      return;
-    }
-
-    // Hashtag chips
-    const chipBtn = e.target.closest('#hashtag-bar .chip[data-hashtag]');
-    if (chipBtn) {
-      appState.activeHashtag = chipBtn.dataset.hashtag;
-      renderHashtagChips();
-      renderFeed();
-      return;
-    }
-
-    // Follow button
-    const followBtn = e.target.closest('[data-follow-handle]');
-    if (followBtn) {
-      const h = followBtn.dataset.followHandle;
-      if (appState.followingHandles.has(h)) {
-        appState.followingHandles.delete(h);
-      } else {
-        appState.followingHandles.add(h);
-      }
-      renderFeed();
-      syncProfileUI();
-      return;
-    }
-
-    // Like button
-    const likeBtn = e.target.closest('[data-like-post]');
-    if (likeBtn) {
-      const id = likeBtn.dataset.likePost;
-      const post = appState.posts.find((p) => p.id === id);
-      if (post) {
-        post.likes += 1;
-        renderFeed();
-      }
-      return;
-    }
-
-    // Share button (increments view count as a simulated share/visit)
-    const shareBtn = e.target.closest('[data-share-post]');
-    if (shareBtn) {
-      const id = shareBtn.dataset.sharePost;
-      const post = appState.posts.find((p) => p.id === id);
-      if (post) {
-        post.views += 1;
-        renderFeed();
-        syncProfileUI();
-        showToast('Post link ready to share — views count toward creator share.');
-      }
-      return;
-    }
-
-    // Open Earn Guide modal
-    if (e.target.closest('#open-earn-course-btn')) {
-      const modal = document.getElementById('earn-course-modal');
-      if (modal) modal.classList.remove('hidden');
-      return;
-    }
-
-    // Close Earn Guide modal
-    if (e.target.id === 'close-earn-course' || e.target.id === 'earn-course-modal') {
-      const modal = document.getElementById('earn-course-modal');
-      if (modal) modal.classList.add('hidden');
-      return;
-    }
-
-    // Bottom navigation switching
-    const navBtn = e.target.closest('.floating-nav .nav-item[data-tab]');
-    if (navBtn) {
-      const tabName = navBtn.dataset.tab;
-      document.querySelectorAll('.tab-view').forEach((view) => view.classList.toggle('active', view.id === 'tab-' + tabName));
-      document.querySelectorAll('.floating-nav .nav-item[data-tab]').forEach((btn) => btn.classList.toggle('active', btn === navBtn));
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      syncProfileUI();
-    }
-  });
-
-  // Search input
-  const searchInput = document.getElementById('feed-search-input');
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      appState.searchQuery = e.target.value.trim();
-      renderFeed();
-    });
-  }
-
-  // Composer media picker & post publish
-  const fileInput = document.getElementById('post-photo-input');
-  const triggerPhotoBtn = document.getElementById('trigger-photo-btn');
-  const previewWrap = document.getElementById('photo-preview-wrap');
-  const placeholder = document.getElementById('photo-placeholder');
-  const previewImg = document.getElementById('post-photo-preview');
-  const previewVideo = document.getElementById('post-video-preview');
-  const removeMediaBtn = document.getElementById('remove-photo-btn');
-  const createForm = document.getElementById('create-post-form');
-
-  let pickedMediaUrl = '';
-  let pickedMediaType = '';
-
-  function clearComposerMedia() {
-    pickedMediaUrl = '';
-    pickedMediaType = '';
-    if (fileInput) fileInput.value = '';
-    if (previewImg) { previewImg.src = ''; previewImg.classList.add('hidden'); }
-    if (previewVideo) { previewVideo.pause(); previewVideo.removeAttribute('src'); previewVideo.classList.add('hidden'); }
-    if (previewWrap) previewWrap.classList.add('hidden');
-    if (placeholder) placeholder.classList.remove('hidden');
-  }
-
-  if (triggerPhotoBtn && fileInput) {
-    triggerPhotoBtn.addEventListener('click', () => fileInput.click());
-  }
-
-  if (fileInput) {
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      pickedMediaType = file.type || '';
-      const reader = new FileReader();
-      reader.onload = () => {
-        pickedMediaUrl = String(reader.result || '');
-        if (placeholder) placeholder.classList.add('hidden');
-        if (previewWrap) previewWrap.classList.remove('hidden');
-        if (pickedMediaType.startsWith('video/')) {
-          if (previewImg) previewImg.classList.add('hidden');
-          if (previewVideo) { previewVideo.src = pickedMediaUrl; previewVideo.classList.remove('hidden'); }
-        } else {
-          if (previewVideo) previewVideo.classList.add('hidden');
-          if (previewImg) { previewImg.src = pickedMediaUrl; previewImg.classList.remove('hidden'); }
+      if (isSignup && !customName) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (errEl) {
+          errEl.textContent = 'Please enter your name to create an account.';
+          errEl.classList.remove('hidden');
         }
-      };
-      reader.readAsDataURL(file);
-    });
-  }
+        return;
+      }
 
-  if (removeMediaBtn) {
-    removeMediaBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      clearComposerMedia();
-    });
-  }
+      if (errEl) errEl.classList.add('hidden');
 
-  if (createForm) {
-    createForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const captionEl = document.getElementById('post-caption');
-      const monetizeEl = document.getElementById('post-monetize-toggle');
-      const caption = captionEl ? captionEl.value.trim() : '';
-      if (!caption && !pickedMediaUrl) return;
+      // Allow base app auth handler to run if attached, then ensure main view + identity open cleanly
+      setTimeout(() => {
+        if (auth) auth.classList.remove('active');
+        if (splash) splash.classList.remove('active');
+        if (main) main.classList.remove('hidden');
 
-      const user = appState.currentUser || {
-        name: 'Creator',
-        handle: 'creator',
-        country: 'Ghana'
-      };
+        const activeTab = document.querySelector('.tab-view.active');
+        if (!activeTab) {
+          const exploreTab = document.getElementById('tab-explore');
+          if (exploreTab) exploreTab.classList.add('active');
+          const exploreNav = document.querySelector('.floating-nav .nav-item[data-tab="explore"]');
+          if (exploreNav) exploreNav.classList.add('active');
+        }
 
-      appState.posts.unshift({
-        id: 'p_' + Date.now(),
-        author: user.name,
-        handle: user.handle,
-        country: user.country,
-        timeAgo: 'Just now',
-        caption: caption || 'Shared a new moment on Xcroll.',
-        mediaUrl: pickedMediaUrl,
-        mediaType: pickedMediaType,
-        monetized: Boolean(monetizeEl && monetizeEl.checked),
-        views: 1,
-        likes: 0,
-        comments: []
-      });
-
-      if (captionEl) captionEl.value = '';
-      if (monetizeEl) monetizeEl.checked = false;
-      clearComposerMedia();
-
-      document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === 'tab-explore'));
-      document.querySelectorAll('.floating-nav .nav-item[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'explore'));
-
-      renderFeed();
-      syncProfileUI();
-      showToast('Published to Xcroll!');
-    });
+        applyIdentity(email, customName, country);
+      }, 60);
+    }, true);
   }
 })();
