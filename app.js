@@ -785,31 +785,29 @@
   }, 150);
 })();
 
-/* GUARANTEED_TOP_PILL */
-(function ensureTopProfilePill() {
-  function mountPill() {
-    const main = document.getElementById('app-main');
-    if (!main || document.getElementById('top-profile-trigger')) return;
-    const bar = document.createElement('div');
-    bar.className = 'xcroll-top-bar';
-    bar.innerHTML =
-      '<button type="button" id="top-profile-trigger" class="top-avatar-pill" aria-label="Open Profile">' +
-        '<span id="top-avatar-initial" class="top-avatar-circle">V</span>' +
-        '<span class="top-avatar-dot"></span>' +
-        '<span id="top-avatar-label" class="top-avatar-name">Profile</span>' +
-      '</button>' +
-      '<span class="top-brand-mark">XCROLL</span>';
-    main.insertBefore(bar, main.firstChild);
-  }
-  mountPill();
-  document.addEventListener('DOMContentLoaded', mountPill);
-})();
 
-/* TOP_STUDIO_CHIP_WIRE */
-document.addEventListener('click', (e) => {
-  if (e.target.closest('#top-studio-chip')) {
-    e.preventDefault();
-    const profileBtn = document.getElementById('top-profile-trigger');
-    if (profileBtn) profileBtn.click();
+/* GUARANTEED_SNAP_TOP_LEFT_AVATAR */
+(function mountSnapAvatar() {
+  function ensureAvatar() {
+    const main = document.getElementById('app-main');
+    if (!main) return;
+    let bar = main.querySelector('.xcroll-top-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'xcroll-top-bar';
+      main.insertBefore(bar, main.firstChild);
+    }
+    if (!document.getElementById('top-profile-trigger')) {
+      const pName = document.getElementById('profile-name');
+      const initial = ((pName && pName.textContent.trim()) || 'V').charAt(0).toUpperCase();
+      bar.innerHTML = '<button type="button" id="top-profile-trigger" class="top-avatar-circle" aria-label="Open Profile">' + initial + '</button>';
+    }
+    const btn = document.getElementById('top-profile-trigger');
+    const pName = document.getElementById('profile-name');
+    if (btn && pName && pName.textContent.trim()) {
+      btn.textContent = pName.textContent.trim().charAt(0).toUpperCase();
+    }
   }
-});
+  ensureAvatar();
+  setInterval(ensureAvatar, 600);
+})();
