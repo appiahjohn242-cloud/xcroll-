@@ -409,7 +409,6 @@
     <div id="xcroll-menu-modal" class="modal-backdrop xmenu-backdrop hidden" role="dialog" aria-modal="true" aria-label="Your space menu">
       <div id="xmenu-sheet" class="xmenu-sheet">
         <div id="xmenu-drag-zone" class="xmenu-drag-zone">
-          <div class="xmenu-handle" aria-hidden="true"></div>
           <div class="xmenu-header">
             <div>
               <h3 class="xmenu-title">Your space.</h3>
@@ -532,22 +531,25 @@
             </div>
           </div>
 
-          <!-- SUBTLE DESTRUCTIVE LOGOUT WITH INLINE CONFIRMATION -->
-          <div class="xmenu-logout-wrap">
-            <button type="button" id="xmenu-logout-trigger" class="xmenu-logout-btn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              <span>Log out</span>
-            </button>
+                  </div>
 
-            <div id="xmenu-logout-confirm" class="xmenu-logout-confirm hidden">
-              <span class="xmenu-confirm-text">Sign out of your Xcroll account?</span>
-              <div class="xmenu-confirm-actions">
-                <button type="button" id="xmenu-logout-cancel" class="xmenu-confirm-cancel">Cancel</button>
-                <button type="button" id="logout-btn" class="xmenu-confirm-yes">Yes, log out</button>
-              </div>
+        <!-- FIXED BOTTOM LOGOUT FOOTER -->
+        <div class="xmenu-footer">
+          <button type="button" id="xmenu-logout-trigger" class="xmenu-logout-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Log out</span>
+          </button>
+
+          <div id="xmenu-logout-confirm" class="xmenu-logout-confirm hidden">
+            <span class="xmenu-confirm-text">Sign out of your Xcroll account?</span>
+            <div class="xmenu-confirm-actions">
+              <button type="button" id="xmenu-logout-cancel" class="xmenu-confirm-cancel">Cancel</button>
+              <button type="button" id="logout-btn" class="xmenu-confirm-yes">Yes, log out</button>
             </div>
           </div>
         </div>
+      </div>
+    </div>
       </div>
     </div>
 

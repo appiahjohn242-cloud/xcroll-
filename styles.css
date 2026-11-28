@@ -1422,77 +1422,60 @@ textarea {
   flex: 1;
 }
 
+
 /* XCROLL_SLIDEUP_MENU_ONLY_CSS */
 body.xmenu-scroll-locked {
   overflow: hidden !important;
+  height: 100dvh !important;
   touch-action: none;
 }
 
 .xmenu-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100dvh;
+  z-index: 200;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0;
-  background: rgba(5, 4, 10, 0.72);
-  backdrop-filter: blur(8px);
+  flex-direction: column;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #0b0a10 !important;
+  backdrop-filter: none !important;
   opacity: 0;
-  transition: opacity 0.24s ease;
+  transform: translateY(14px);
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .xmenu-backdrop.is-open {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .xmenu-sheet {
   width: 100%;
-  max-width: 500px;
-  max-height: 88dvh;
-  background: linear-gradient(180deg, #151222 0%, #0d0b14 100%);
-  border-top: 1px solid rgba(184, 158, 255, 0.2);
-  border-left: 1px solid rgba(255, 255, 255, 0.06);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 26px 26px 0 0;
-  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.72);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: radial-gradient(circle at 85% 0%, rgba(184, 158, 255, 0.08), transparent 45%), #0b0a10;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transform: translateY(100%);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.xmenu-backdrop.is-open .xmenu-sheet {
-  transform: translateY(0);
-}
-
-@media (min-width: 640px) {
-  .xmenu-backdrop {
-    align-items: center;
-    padding: 20px;
-  }
-  .xmenu-sheet {
-    border-radius: 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    max-height: 84dvh;
-  }
+  transform: none !important;
 }
 
 .xmenu-drag-zone {
-  padding: 10px 18px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
+  background: rgba(11, 10, 16, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   flex-shrink: 0;
-  user-select: none;
-}
-
-.xmenu-handle {
-  width: 36px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(184, 158, 255, 0.28);
-  margin: 0 auto 10px;
 }
 
 .xmenu-header {
@@ -1504,7 +1487,7 @@ body.xmenu-scroll-locked {
 
 .xmenu-title {
   margin: 0;
-  font-size: 1.24rem;
+  font-size: 1.32rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -1512,7 +1495,7 @@ body.xmenu-scroll-locked {
 
 .xmenu-subtitle {
   margin: 2px 0 0;
-  font-size: 0.79rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
@@ -1523,10 +1506,10 @@ body.xmenu-scroll-locked {
 }
 
 .xmenu-icon-circle {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-primary);
   display: inline-flex;
@@ -1543,20 +1526,27 @@ body.xmenu-scroll-locked {
 }
 
 .xmenu-scroll-body {
-  padding: 14px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 18px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 /* IDENTITY & SWITCHER */
 .xmenu-identity-shell {
-  background: rgba(255, 255, 255, 0.03);
+  background: #13111c;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 18px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .xmenu-identity-main {
@@ -1564,7 +1554,7 @@ body.xmenu-scroll-locked {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 11px 13px;
 }
 
 .xmenu-identity-btn {
@@ -1583,13 +1573,13 @@ body.xmenu-scroll-locked {
 }
 
 .xmenu-avatar {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--lavender), #7c5dfa);
   color: #0b0a10;
   font-weight: 800;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1604,7 +1594,7 @@ body.xmenu-scroll-locked {
 }
 
 .xmenu-identity-text strong {
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -1612,17 +1602,17 @@ body.xmenu-scroll-locked {
 }
 
 .xmenu-handle {
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   color: var(--lavender);
   font-weight: 600;
 }
 
 .xmenu-switcher-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(184, 158, 255, 0.22);
-  background: rgba(184, 158, 255, 0.08);
+  border: 1px solid rgba(184, 158, 255, 0.24);
+  background: rgba(184, 158, 255, 0.09);
   color: var(--lavender);
   display: inline-flex;
   align-items: center;
@@ -1634,7 +1624,7 @@ body.xmenu-scroll-locked {
 .xmenu-switcher-drawer {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   padding: 8px 12px 10px;
-  background: rgba(9, 8, 15, 0.55);
+  background: #0e0c15;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1647,10 +1637,10 @@ body.xmenu-scroll-locked {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: 12px;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--text-primary);
   font: inherit;
   font-size: 0.82rem;
@@ -1665,18 +1655,18 @@ body.xmenu-scroll-locked {
 
 .xmenu-saved-acct-row:hover,
 .xmenu-add-account-btn:hover {
-  background: rgba(184, 158, 255, 0.1);
+  background: rgba(184, 158, 255, 0.11);
 }
 
 /* SECTIONS */
 .xmenu-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .xmenu-section-label {
-  font-size: 0.68rem;
+  font-size: 0.69rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--text-muted);
@@ -1686,7 +1676,7 @@ body.xmenu-scroll-locked {
 .xmenu-list-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .xmenu-row-item {
@@ -1694,10 +1684,10 @@ body.xmenu-scroll-locked {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 12px;
-  border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.025);
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #13111c;
   color: var(--text-primary);
   font: inherit;
   text-align: left;
@@ -1707,15 +1697,15 @@ body.xmenu-scroll-locked {
 
 .xmenu-row-item:hover,
 .xmenu-row-item:active {
-  background: rgba(184, 158, 255, 0.09);
-  border-color: rgba(184, 158, 255, 0.24);
-  transform: scale(0.99);
+  background: #191625;
+  border-color: rgba(184, 158, 255, 0.28);
+  transform: scale(0.992);
 }
 
 .xmenu-badge-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
   display: inline-flex;
@@ -1725,7 +1715,7 @@ body.xmenu-scroll-locked {
 }
 
 .xmenu-badge-icon.accent {
-  background: rgba(184, 158, 255, 0.14);
+  background: rgba(184, 158, 255, 0.15);
   color: var(--lavender);
 }
 
@@ -1734,16 +1724,16 @@ body.xmenu-scroll-locked {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .xmenu-row-copy strong {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
 .xmenu-row-copy small {
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 
@@ -1756,7 +1746,7 @@ body.xmenu-scroll-locked {
 .xmenu-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 9px;
 }
 
 .xmenu-grid-item {
@@ -1764,10 +1754,10 @@ body.xmenu-scroll-locked {
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 12px;
-  border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.025);
+  padding: 13px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #13111c;
   color: var(--text-primary);
   font: inherit;
   text-align: left;
@@ -1777,19 +1767,19 @@ body.xmenu-scroll-locked {
 
 .xmenu-grid-item:hover,
 .xmenu-grid-item:active {
-  background: rgba(184, 158, 255, 0.09);
-  border-color: rgba(184, 158, 255, 0.24);
-  transform: scale(0.985);
+  background: #191625;
+  border-color: rgba(184, 158, 255, 0.28);
+  transform: scale(0.988);
 }
 
 .xmenu-grid-item strong {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 700;
   margin-top: 3px;
 }
 
 .xmenu-grid-item small {
-  font-size: 0.73rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
@@ -1797,7 +1787,7 @@ body.xmenu-scroll-locked {
 .xmenu-support-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 9px;
 }
 
 .xmenu-support-pill {
@@ -1805,13 +1795,13 @@ body.xmenu-scroll-locked {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.02);
+  padding: 11px 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #13111c;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease;
@@ -1819,13 +1809,19 @@ body.xmenu-scroll-locked {
 
 .xmenu-support-pill:hover,
 .xmenu-support-pill:active {
-  background: rgba(255, 255, 255, 0.06);
+  background: #191625;
   color: var(--text-primary);
 }
 
-/* SUBTLE DESTRUCTIVE LOGOUT & CONFIRMATION */
-.xmenu-logout-wrap {
-  padding-top: 2px;
+/* FIXED BOTTOM LOGOUT FOOTER */
+.xmenu-footer {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: rgba(11, 10, 16, 0.98);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
 }
 
 .xmenu-logout-btn {
@@ -1834,13 +1830,13 @@ body.xmenu-scroll-locked {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-radius: 14px;
-  border: 1px solid rgba(248, 113, 113, 0.2);
-  background: rgba(248, 113, 113, 0.07);
+  border: 1px solid rgba(248, 113, 113, 0.24);
+  background: rgba(248, 113, 113, 0.08);
   color: #fca5a5;
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease;
@@ -1848,8 +1844,8 @@ body.xmenu-scroll-locked {
 
 .xmenu-logout-btn:hover,
 .xmenu-logout-btn:active {
-  background: rgba(248, 113, 113, 0.14);
-  border-color: rgba(248, 113, 113, 0.36);
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.4);
 }
 
 .xmenu-logout-confirm {
@@ -1859,8 +1855,8 @@ body.xmenu-scroll-locked {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 1px solid rgba(248, 113, 113, 0.28);
-  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  background: rgba(248, 113, 113, 0.09);
 }
 
 .xmenu-confirm-text {
@@ -1878,7 +1874,7 @@ body.xmenu-scroll-locked {
 .xmenu-confirm-cancel,
 .xmenu-confirm-yes {
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   font: inherit;
   font-size: 0.76rem;
   font-weight: 700;
@@ -1886,8 +1882,8 @@ body.xmenu-scroll-locked {
 }
 
 .xmenu-confirm-cancel {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text-primary);
 }
 
