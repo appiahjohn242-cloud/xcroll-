@@ -1411,3 +1411,151 @@
     hydratePaymentsAndStudio();
   }, 800);
 })();
+
+/* XCROLL_STUDIO_ISOLATION_JS */
+(function initAuthorizedCreatorStudio() {
+  function getAuthenticatedOwnerId() {
+    const state = window.XCROLL_STATE || {};
+    const user = state.currentUser || window.__XCROLL_CURRENT_USER__ || null;
+    if (user && (user.id || user.uid || user.email)) {
+      return String(user.id || user.uid || user.email);
+    }
+    const emailEl = document.getElementById('profile-email');
+    const txt = (emailEl && emailEl.textContent) ? emailEl.textContent.trim() : '';
+    return txt && txt !== 'you@example.com' ? txt : '';
+  }
+
+  function isAuthorizedForOwnStudio() {
+    const ownerId = getAuthenticatedOwnerId();
+    if (!ownerId) return false;
+    const params = new URLSearchParams(window.location.search);
+    const requestedOwner = params.get('creatorId') || params.get('userId') || params.get('u');
+    if (requestedOwner) {
+      const nameEl = document.getElementById('profile-name');
+      const handle = ((nameEl && nameEl.textContent) || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      if (requestedOwner !== ownerId && requestedOwner.toLowerCase() !== handle) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function formatAmt(val, currency) {
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      return (currency ? currency + ' ' : '') + val.toFixed(2);
+    }
+    if (typeof val === 'string' && val.trim()) {
+      return val.trim();
+    }
+    return '—';
+  }
+
+  function hydrateStudioFromOwnerRecords() {
+    const ownerId = getAuthenticatedOwnerId();
+    const studioData =
+      ownerId && window.__XCROLL_CREATOR_STUDIO__ && window.__XCROLL_CREATOR_STUDIO__[ownerId]
+        ? window.__XCROLL_CREATOR_STUDIO__[ownerId]
+        : (ownerId && window.XCROLL_STATE && window.XCROLL_STATE.earnings) || null;
+
+    const curr = (studioData && studioData.currency) || '';
+    const availEl = document.getElementById('studio-avail-balance');
+    const lifeEl = document.getElementById('studio-lifetime-earnings');
+    const dailyEl = document.getElementById('studio-daily-earnings');
+    const periodEl = document.getElementById('studio-period-earnings');
+    const periodLabelEl = document.getElementById('studio-period-label');
+    const methodEl = document.getElementById('studio-payout-method-text');
+    const contentListEl = document.getElementById('studio-content-earnings-list');
+    const historyListEl = document.getElementById('studio-payment-history-list');
+
+    if (availEl) availEl.textContent = formatAmt(studioData && studioData.available, curr);
+    if (lifeEl) lifeEl.textContent = formatAmt(studioData && studioData.lifetime, curr);
+    if (dailyEl) dailyEl.textContent = formatAmt(studioData && studioData.today, curr);
+
+    if (periodEl) {
+      const wk = studioData && studioData.weekly;
+      const mo = studioData && studioData.monthly;
+      if (typeof wk !== 'undefined' || typeof mo !== 'undefined') {
+        periodEl.textContent = formatAmt(wk, curr) + ' / ' + formatAmt(mo, curr);
+        if (periodLabelEl) periodLabelEl.textContent = 'Weekly / Monthly';
+      } else {
+        periodEl.textContent = '—';
+      }
+    }
+
+    const savedMethod = ownerId ? localStorage.getItem('xcroll_payout_method_' + ownerId) : '';
+    if (methodEl) {
+      methodEl.textContent = savedMethod || (studioData && studioData.payoutMethod) || 'No payout method linked on this account.';
+    }
+
+    if (contentListEl) {
+      const items = studioData && Array.isArray(studioData.contentPerformance) ? studioData.contentPerformance : [];
+      contentListEl.innerHTML = items.length
+        ? items.map((row) => '<div>' + String(row.title || row) + '</div>').join('')
+        : 'No monetized post or reel earnings records yet.';
+    }
+
+    if (historyListEl) {
+      const tx = studioData && Array.isArray(studioData.transactions) ? studioData.transactions : [];
+      historyListEl.innerHTML = tx.length
+        ? tx.map((row) => '<div>' + String(row.label || row) + '</div>').join('')
+        : 'No payment or payout records yet.';
+    }
+
+    // Keep public profile handle synced in About tab
+    const nameEl = document.getElementById('profile-name');
+    const aboutHandle = document.getElementById('profile-about-handle');
+    if (aboutHandle && nameEl) {
+      const h = (nameEl.textContent || 'member').trim().toLowerCase().replace(/[^a-z0-9_]/g, '') || 'member';
+      aboutHandle.textContent = '@' + h;
+    }
+  }
+
+  function openCreatorStudioSafely() {
+    const toast = document.getElementById('toast');
+    if (!isAuthorizedForOwnStudio()) {
+      if (toast) {
+        toast.textContent = 'Creator Studio is restricted to the authenticated account owner.';
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+      return;
+    }
+    hydrateStudioFromOwnerRecords();
+    const modal = document.getElementById('creator-dashboard-modal');
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'profile-dashboard-btn') {
+      openCreatorStudioSafely();
+      return;
+    }
+
+    const tile = e.target.closest('.menu-tile[data-menu-action="studio"], .menu-tile[data-menu-action="earnings"]');
+    if (tile) {
+      const menuModal = document.getElementById('xcroll-menu-modal');
+      if (menuModal) menuModal.classList.add('hidden');
+      openCreatorStudioSafely();
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.id === 'studio-payout-method-form') {
+      e.preventDefault();
+      if (!isAuthorizedForOwnStudio()) return;
+      const ownerId = getAuthenticatedOwnerId();
+      const inp = document.getElementById('studio-payout-input');
+      const val = inp ? inp.value.trim() : '';
+      if (val && ownerId) {
+        try {
+          localStorage.setItem('xcroll_payout_method_' + ownerId, val);
+        } catch (_) {}
+        if (inp) inp.value = '';
+        hydrateStudioFromOwnerRecords();
+      }
+    }
+  });
+
+  hydrateStudioFromOwnerRecords();
+  setInterval(hydrateStudioFromOwnerRecords, 1000);
+})();

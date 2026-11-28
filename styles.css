@@ -1376,3 +1376,48 @@ textarea {
   cursor: pointer;
   white-space: nowrap;
 }
+
+/* XCROLL_STUDIO_ISOLATION_CSS */
+.profile-modern-body {
+  padding: 0 18px 20px;
+}
+
+.profile-stats-row {
+  gap: 24px;
+  margin: 18px 0;
+  padding: 14px 0;
+}
+
+.profile-actions-4grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.studio-sheet-card {
+  background: #12101a;
+}
+
+.studio-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.studio-list-box {
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+.studio-inline-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.studio-inline-form input {
+  flex: 1;
+}

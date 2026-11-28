@@ -180,7 +180,7 @@
         </div>
       </section>
 
-                        <!-- PROFILE VIEW (OPENED VIA TOP-LEFT CIRCLE) -->
+                              <!-- PROFILE VIEW (OPENED VIA TOP-LEFT CIRCLE) -->
       <section id="tab-profile" class="tab-view" aria-label="Profile">
         <div class="card profile-modern-card">
           <div class="profile-cover-banner" id="profile-cover-banner">
@@ -212,45 +212,13 @@
                 <span id="profile-verified-badge" class="profile-verified-badge hidden" title="Verified Creator" aria-label="Verified Creator">✓</span>
               </div>
               <p id="profile-handle-display" class="profile-handle-text">@member</p>
-              <p id="profile-bio" class="profile-modern-bio">Creating content and earning on Xcroll.</p>
+              <p id="profile-bio" class="profile-modern-bio">Creating content on Xcroll.</p>
             </div>
 
             <div class="profile-stats-row">
               <div><strong id="stat-following">0</strong> <span>Following</span></div>
               <div><strong id="stat-followers">0</strong> <span>Followers</span></div>
               <div><strong id="stat-posts">0</strong> <span>Posts</span></div>
-            </div>
-
-            <!-- CREATOR EARNINGS CARD (REAL DATA ONLY) -->
-            <div class="creator-earnings-card" id="profile-earnings-card">
-              <div class="earnings-card-top">
-                <div>
-                  <span class="eyebrow">CREATOR EARNINGS</span>
-                  <div id="earnings-available" class="earnings-primary-amount">—</div>
-                  <div class="muted-sm">Available earnings</div>
-                </div>
-                <span class="earnings-open-pill">Open monetization</span>
-              </div>
-
-              <div class="earnings-sub-grid">
-                <div class="earnings-sub-box">
-                  <span class="muted-sm">Today's earnings</span>
-                  <strong id="earnings-today">—</strong>
-                </div>
-                <div class="earnings-sub-box">
-                  <span class="muted-sm">Lifetime earnings</span>
-                  <strong id="earnings-lifetime">—</strong>
-                </div>
-              </div>
-
-              <div class="earnings-card-foot">
-                <button type="button" id="open-earnings-payments-btn" class="earnings-studio-link">
-                  Earnings &amp; Payments
-                </button>
-                <button type="button" id="open-creator-studio-from-earnings" class="earnings-studio-link">
-                  Creator Studio →
-                </button>
-              </div>
             </div>
 
             <!-- 4 PROFILE ACTIONS -->
@@ -287,12 +255,12 @@
               <strong id="profile-interests">Not set</strong>
             </div>
             <div class="glance-item">
-              <span class="eyebrow">MONETIZATION</span>
-              <strong>Open to all creators (no follower minimum)</strong>
-            </div>
-            <div class="glance-item">
               <span class="eyebrow">JOINED</span>
               <strong id="profile-joined-date">Xcroll Creator</strong>
+            </div>
+            <div class="glance-item">
+              <span class="eyebrow">PROFILE</span>
+              <strong id="profile-about-handle">@member</strong>
             </div>
           </div>
         </div>
@@ -478,40 +446,52 @@
 
         <!-- 2-Column Shortcut Grid -->
         <div class="menu-shortcuts-grid">
-          <button type="button" class="menu-tile" data-menu-action="dashboard">
-            <span class="menu-tile-icon lavender">📊</span>
-            <strong>Creator Dashboard</strong>
-            <span class="muted-sm">Reach & insights</span>
+          <button type="button" class="menu-tile" data-menu-action="profile">
+            <span class="menu-tile-icon">👤</span>
+            <strong>Profile</strong>
+            <span class="muted-sm">Your creator page</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="studio">
+            <span class="menu-tile-icon">📊</span>
+            <strong>Creator Studio</strong>
+            <span class="muted-sm">Earnings, posts &amp; reels</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="earnings">
+            <span class="menu-tile-icon">💳</span>
+            <strong>Earnings &amp; Payments</strong>
+            <span class="muted-sm">Payouts &amp; history</span>
           </button>
 
           <button type="button" class="menu-tile" data-menu-action="messages">
-            <span class="menu-tile-icon blue">💬</span>
+            <span class="menu-tile-icon">💬</span>
             <strong>Messages</strong>
-            <span class="muted-sm">Direct chats</span>
+            <span class="muted-sm">Direct conversations</span>
           </button>
 
-          <button type="button" class="menu-tile" data-menu-action="people">
-            <span class="menu-tile-icon green">👥</span>
+          <button type="button" class="menu-tile" data-menu-action="community">
+            <span class="menu-tile-icon">👥</span>
             <strong>Community</strong>
-            <span class="muted-sm">Find creators</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="edit-profile">
-            <span class="menu-tile-icon amber">✏️</span>
-            <strong>Edit Profile</strong>
-            <span class="muted-sm">Banner, bio & photo</span>
+            <span class="muted-sm">Creators &amp; people</span>
           </button>
 
           <button type="button" class="menu-tile" data-menu-action="saved">
-            <span class="menu-tile-icon pink">🔖</span>
+            <span class="menu-tile-icon">🔖</span>
             <strong>Saved Posts</strong>
             <span class="muted-sm">Bookmarked items</span>
           </button>
 
           <button type="button" class="menu-tile" data-menu-action="settings">
-            <span class="menu-tile-icon slate">⚙️</span>
-            <strong>Settings</strong>
-            <span class="muted-sm">Privacy & preferences</span>
+            <span class="menu-tile-icon">⚙️</span>
+            <strong>Settings &amp; Privacy</strong>
+            <span class="muted-sm">Account &amp; visibility</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="help">
+            <span class="menu-tile-icon">❓</span>
+            <strong>Help &amp; Support</strong>
+            <span class="muted-sm">Creator guidelines</span>
           </button>
         </div>
 
