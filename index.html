@@ -83,6 +83,13 @@
       <!-- Top-Left Plain Circular Profile Trigger -->
       <div class="xcroll-top-bar">
         <button type="button" id="top-profile-trigger" class="top-avatar-circle" aria-label="Open Profile">V</button>
+        <button type="button" id="top-menu-trigger" class="top-menu-circle hidden" aria-label="Open Menu" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
       </div>
 
       <!-- TAB 1: EXPLORE (FEED) -->
@@ -207,8 +214,8 @@
 
             <div class="profile-cta-grid">
               <button type="button" id="edit-profile-btn" class="btn-primary compact">Edit profile</button>
-              <button type="button" id="profile-new-post-btn" class="btn-outline-pill">+ New post</button>
-              <button type="button" id="logout-btn" class="btn-outline-pill">Sign out</button>
+              <button type="button" id="profile-dashboard-btn" class="btn-outline-pill">Creator Dashboard</button>
+              <button type="button" id="profile-new-post-btn" class="btn-outline-pill">+ Post</button>
             </div>
 
             <div class="profile-subtabs" role="tablist" aria-label="Profile sections">
@@ -365,6 +372,135 @@
           <button type="button" id="wa-status-follow" class="btn-outline-pill">+ Follow</button>
           <button type="button" id="wa-status-reply" class="btn-primary compact">Reply in Chat</button>
         </div>
+      </div>
+    </div>
+
+        <!-- FACEBOOK-STYLE PROFILE MENU SHEET -->
+    <div id="xcroll-menu-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Account Menu">
+      <div class="card modal-card app-sheet-card xcroll-menu-card">
+        <div class="app-sheet-handle" aria-hidden="true"></div>
+        <div class="menu-top-bar">
+          <div class="menu-title-group">
+            <button type="button" id="close-menu-modal" class="menu-back-btn" aria-label="Back">←</button>
+            <h3>Menu</h3>
+          </div>
+          <button type="button" id="menu-settings-quick" class="menu-icon-btn" aria-label="Settings" title="Settings">⚙</button>
+        </div>
+
+        <!-- Active Profile & Switch Account Card -->
+        <div class="menu-account-card">
+          <div class="menu-account-row" id="menu-view-profile-row">
+            <div class="menu-account-left">
+              <div id="menu-avatar-display" class="avatar-circle sm">V</div>
+              <div>
+                <strong id="menu-profile-name">Member</strong>
+                <div class="muted-sm">View your profile</div>
+              </div>
+            </div>
+            <span class="menu-chevron">›</span>
+          </div>
+
+          <div class="menu-divider"></div>
+
+          <button type="button" id="menu-switch-account-btn" class="menu-switch-row">
+            <div class="menu-account-left">
+              <div class="menu-switch-badge">⇄</div>
+              <div>
+                <strong>Switch account</strong>
+                <div class="muted-sm">Sign in with another Xcroll account</div>
+              </div>
+            </div>
+            <span class="menu-chevron">⌄</span>
+          </button>
+        </div>
+
+        <!-- 2-Column Shortcut Grid -->
+        <div class="menu-shortcuts-grid">
+          <button type="button" class="menu-tile" data-menu-action="dashboard">
+            <span class="menu-tile-icon lavender">📊</span>
+            <strong>Creator Dashboard</strong>
+            <span class="muted-sm">Reach & insights</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="messages">
+            <span class="menu-tile-icon blue">💬</span>
+            <strong>Messages</strong>
+            <span class="muted-sm">Direct chats</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="people">
+            <span class="menu-tile-icon green">👥</span>
+            <strong>Community</strong>
+            <span class="muted-sm">Find creators</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="edit-profile">
+            <span class="menu-tile-icon amber">✏️</span>
+            <strong>Edit Profile</strong>
+            <span class="muted-sm">Banner, bio & photo</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="saved">
+            <span class="menu-tile-icon pink">🔖</span>
+            <strong>Saved Posts</strong>
+            <span class="muted-sm">Bookmarked items</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="settings">
+            <span class="menu-tile-icon slate">⚙️</span>
+            <strong>Settings</strong>
+            <span class="muted-sm">Privacy & preferences</span>
+          </button>
+        </div>
+
+        <!-- Clean Sign Out Action at Bottom of Menu -->
+        <button type="button" id="logout-btn" class="menu-signout-btn">
+          Log out
+        </button>
+      </div>
+    </div>
+
+    <!-- CREATOR DASHBOARD MODAL -->
+    <div id="creator-dashboard-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Creator Dashboard">
+      <div class="card modal-card app-sheet-card">
+        <div class="app-sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header app-sheet-header">
+          <div>
+            <h3>Creator Dashboard</h3>
+            <p class="muted-sm">Overview of your Xcroll audience & posts</p>
+          </div>
+          <button type="button" id="close-dashboard-modal" class="btn-ghost-sm" aria-label="Close">✕</button>
+        </div>
+
+        <div class="dashboard-metrics-grid">
+          <div class="dash-metric-tile">
+            <span class="eyebrow">FOLLOWERS</span>
+            <strong id="dash-followers">0</strong>
+            <span class="muted-sm">Active audience</span>
+          </div>
+          <div class="dash-metric-tile">
+            <span class="eyebrow">POSTS</span>
+            <strong id="dash-posts">0</strong>
+            <span class="muted-sm">Published items</span>
+          </div>
+          <div class="dash-metric-tile">
+            <span class="eyebrow">PROFILE REACH</span>
+            <strong id="dash-reach">128</strong>
+            <span class="muted-sm">+14% this week</span>
+          </div>
+          <div class="dash-metric-tile">
+            <span class="eyebrow">ENGAGEMENT</span>
+            <strong id="dash-engagement">9.4%</strong>
+            <span class="muted-sm">Likes & replies</span>
+          </div>
+        </div>
+
+        <div class="dash-tip-box">
+          <strong>Creator Tip</strong>
+          <p class="muted-sm">Post consistently with #hashtags and reply to messages to boost your visibility across Explore.</p>
+        </div>
+
+        <button type="button" id="dash-create-post-btn" class="btn-primary full-width">Create New Post</button>
       </div>
     </div>
 

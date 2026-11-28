@@ -1136,3 +1136,137 @@
   applyMediaState();
   setInterval(applyMediaState, 600);
 })();
+
+/* XCROLL_MENU_DASHBOARD_JS */
+(function initProfileMenuAndDashboard() {
+  function syncTopRightMenuVisibility() {
+    const profileTab = document.getElementById('tab-profile');
+    const menuBtn = document.getElementById('top-menu-trigger');
+    if (!menuBtn || !profileTab) return;
+    if (profileTab.classList.contains('active')) {
+      menuBtn.classList.remove('hidden');
+    } else {
+      menuBtn.classList.add('hidden');
+    }
+  }
+
+  function syncMenuAndDashboardData() {
+    const nameEl = document.getElementById('profile-name');
+    const menuName = document.getElementById('menu-profile-name');
+    const menuAvatar = document.getElementById('menu-avatar-display');
+    const avatarUrl = localStorage.getItem('xcroll_profile_avatar_dataurl') || '';
+    const displayName = (nameEl && nameEl.textContent.trim()) || 'Member';
+
+    if (menuName) menuName.textContent = displayName;
+    if (menuAvatar) {
+      if (avatarUrl) {
+        menuAvatar.innerHTML = '<img src="' + avatarUrl + '" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />';
+      } else {
+        menuAvatar.textContent = displayName.charAt(0).toUpperCase();
+      }
+    }
+
+    const followers = (document.getElementById('stat-followers') || {}).textContent || '0';
+    const posts = (document.getElementById('stat-posts') || {}).textContent || '0';
+    const dashFollowers = document.getElementById('dash-followers');
+    const dashPosts = document.getElementById('dash-posts');
+    if (dashFollowers) dashFollowers.textContent = followers;
+    if (dashPosts) dashPosts.textContent = posts;
+  }
+
+  function openModal(id) {
+    syncMenuAndDashboardData();
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+
+  function showToastMsg(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 2400);
+  }
+
+  document.addEventListener('click', (e) => {
+    // Open top-right Menu on Profile
+    if (e.target.closest('#top-menu-trigger')) {
+      openModal('xcroll-menu-modal');
+      return;
+    }
+
+    if (e.target.id === 'close-menu-modal' || e.target.id === 'xcroll-menu-modal') {
+      closeModal('xcroll-menu-modal');
+      return;
+    }
+
+    // Open Creator Dashboard from Profile button
+    if (e.target.id === 'profile-dashboard-btn') {
+      openModal('creator-dashboard-modal');
+      return;
+    }
+
+    if (e.target.id === 'close-dashboard-modal' || e.target.id === 'creator-dashboard-modal') {
+      closeModal('creator-dashboard-modal');
+      return;
+    }
+
+    if (e.target.id === 'dash-create-post-btn') {
+      closeModal('creator-dashboard-modal');
+      const createNav = document.querySelector('.floating-nav .nav-item[data-tab="create"]');
+      if (createNav) createNav.click();
+      return;
+    }
+
+    // Menu actions
+    if (e.target.closest('#menu-view-profile-row')) {
+      closeModal('xcroll-menu-modal');
+      return;
+    }
+
+    if (e.target.closest('#menu-switch-account-btn')) {
+      closeModal('xcroll-menu-modal');
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) logoutBtn.click();
+      return;
+    }
+
+    if (e.target.closest('#menu-settings-quick')) {
+      closeModal('xcroll-menu-modal');
+      const editBtn = document.getElementById('edit-profile-btn');
+      if (editBtn) editBtn.click();
+      return;
+    }
+
+    const tile = e.target.closest('.menu-tile[data-menu-action]');
+    if (tile) {
+      const action = tile.dataset.menuAction;
+      closeModal('xcroll-menu-modal');
+      if (action === 'dashboard') {
+        openModal('creator-dashboard-modal');
+      } else if (action === 'messages') {
+        const nav = document.querySelector('.floating-nav .nav-item[data-tab="messages"]');
+        if (nav) nav.click();
+      } else if (action === 'people') {
+        const nav = document.querySelector('.floating-nav .nav-item[data-tab="people"]');
+        if (nav) nav.click();
+      } else if (action === 'edit-profile' || action === 'settings') {
+        const editBtn = document.getElementById('edit-profile-btn');
+        if (editBtn) editBtn.click();
+      } else if (action === 'saved') {
+        showToastMsg('Saved posts will appear here as you bookmark items.');
+      }
+      return;
+    }
+
+    setTimeout(syncTopRightMenuVisibility, 30);
+  });
+
+  syncTopRightMenuVisibility();
+  setInterval(syncTopRightMenuVisibility, 350);
+})();
