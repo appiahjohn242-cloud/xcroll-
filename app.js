@@ -983,3 +983,44 @@
     ensureActiveTabHasContent();
   }, 500);
 })();
+
+/* XCROLL_MODERN_PROFILE_JS */
+(function initModernProfileControls() {
+  function setProfileSubtab(mode) {
+    document.querySelectorAll('#tab-profile .profile-subtab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.profileTab === mode);
+    });
+    const glance = document.getElementById('profile-glance-panel');
+    const posts = document.getElementById('profile-posts-panel');
+
+    if (mode === 'all') {
+      if (glance) glance.classList.remove('hidden');
+      if (posts) posts.classList.remove('hidden');
+    } else if (mode === 'posts') {
+      if (glance) glance.classList.add('hidden');
+      if (posts) posts.classList.remove('hidden');
+    } else if (mode === 'about') {
+      if (glance) glance.classList.remove('hidden');
+      if (posts) posts.classList.add('hidden');
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const subtab = e.target.closest('#tab-profile .profile-subtab[data-profile-tab]');
+    if (subtab) {
+      setProfileSubtab(subtab.dataset.profileTab);
+      return;
+    }
+
+    if (e.target.id === 'profile-cover-trigger' || e.target.id === 'glance-edit-link') {
+      const editBtn = document.getElementById('edit-profile-btn');
+      if (editBtn) editBtn.click();
+      return;
+    }
+
+    if (e.target.id === 'profile-new-post-btn') {
+      const createNav = document.querySelector('.floating-nav .nav-item[data-tab="create"]');
+      if (createNav) createNav.click();
+    }
+  });
+})();

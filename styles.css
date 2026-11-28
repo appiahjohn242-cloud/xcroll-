@@ -697,3 +697,163 @@ input:focus, textarea:focus {
   font-size: 0.82rem;
   z-index: 100;
 }
+
+/* XCROLL_MODERN_PROFILE_CSS */
+.profile-modern-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.profile-cover-banner {
+  position: relative;
+  height: 124px;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(184, 158, 255, 0.42), transparent 55%),
+    radial-gradient(circle at 85% 20%, rgba(52, 211, 153, 0.24), transparent 50%),
+    linear-gradient(135deg, #1f1933 0%, #14121d 100%);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-cover-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 10, 16, 0.78);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.profile-modern-body {
+  padding: 0 16px 16px;
+}
+
+.profile-avatar-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -36px;
+  margin-bottom: 10px;
+}
+
+.profile-avatar-ring {
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lavender), #7c5dfa);
+  display: inline-flex;
+}
+
+.profile-avatar-ring .avatar-circle.lg {
+  border: 3px solid var(--bg-surface);
+}
+
+.profile-vibe-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--lavender);
+  background: var(--lavender-dim);
+  border: 1px solid rgba(184, 158, 255, 0.28);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.profile-modern-identity h2 {
+  margin: 0 0 2px;
+  font-size: 1.38rem;
+  font-weight: 800;
+}
+
+.profile-modern-bio {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.profile-cta-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.profile-cta-grid .btn-primary.compact,
+.profile-cta-grid .btn-outline-pill {
+  text-align: center;
+  padding: 9px 12px;
+}
+
+.profile-subtabs {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.profile-subtab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.profile-subtab.active {
+  background: var(--lavender-dim);
+  color: var(--lavender);
+}
+
+.profile-glance-card {
+  margin-top: 12px;
+}
+
+.glance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.glance-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.glance-link-btn {
+  border: none;
+  background: none;
+  color: var(--lavender);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.glance-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.glance-item {
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
