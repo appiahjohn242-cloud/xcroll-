@@ -1328,3 +1328,51 @@ textarea {
   padding: 12px;
   margin-bottom: 12px;
 }
+
+/* XCROLL_EARNINGS_CARD_POLISH */
+.earnings-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.earnings-card-top > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.earnings-open-pill {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--lavender);
+  background: var(--lavender-dim);
+  border: 1px solid rgba(184, 158, 255, 0.32);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.earnings-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.earnings-studio-link {
+  border: 1px solid rgba(184, 158, 255, 0.24);
+  background: rgba(184, 158, 255, 0.08);
+  color: var(--lavender);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
