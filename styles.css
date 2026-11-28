@@ -1058,12 +1058,33 @@ input:focus, textarea:focus { border-color: var(--lavender); }
 
 
 
-/* XCROLL_WA_STATUS_VIEWER */
+
+/* XCROLL_CLEAN_SCREENS_FIX */
+#screen-splash:not(.active) ~ .floating-nav,
+#screen-auth:not(.active) ~ .floating-nav,
+#app-main.hidden .floating-nav,
+#app-main.hidden .xcroll-top-bar {
+  display: none !important;
+}
+
+body:has(#screen-splash.active) .floating-nav,
+body:has(#screen-auth.active) .floating-nav {
+  display: none !important;
+}
+
 #tab-explore .page-header,
 #tab-people .page-header,
 .page-header .eyebrow,
 .page-header > div > p.muted-sm {
   display: none !important;
+}
+
+.tab-view {
+  display: none;
+}
+
+.tab-view.active {
+  display: block !important;
 }
 
 .round-stories-strip {

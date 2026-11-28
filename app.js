@@ -813,6 +813,7 @@
 })();
 
 
+
 /* XCROLL_ROUND_STORIES_JS */
 (function initWhatsAppCreatorStatuses() {
   const CREATOR_STATUSES = [
@@ -869,8 +870,26 @@
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function ensureActiveTabHasContent() {
+    const main = document.getElementById('app-main');
+    if (!main || main.classList.contains('hidden')) return;
+    const tabs = Array.from(main.querySelectorAll('.tab-view'));
+    if (!tabs.length) return;
+    let active = tabs.find((t) => t.classList.contains('active'));
+    if (!active) {
+      active = tabs[0];
+      active.classList.add('active');
+    }
+    if (active.id === 'tab-explore') {
+      const feed = document.getElementById('feed-list');
+      if (feed && !feed.children.length && typeof window.renderFeed === 'function') {
+        window.renderFeed();
+      }
+    }
+  }
+
   function renderAllStoryStrips() {
-    document.querySelectorAll('#round-stories-strip').forEach((strip) => {
+    document.querySelectorAll('.round-stories-strip').forEach((strip) => {
       strip.innerHTML = CREATOR_STATUSES.map((item, idx) => `
         <button type="button" class="round-story-item" data-wa-story-idx="${idx}">
           <span class="round-story-ring">
@@ -950,9 +969,17 @@
         const msgTab = document.querySelector('.floating-nav .nav-item[data-tab="messages"]');
         if (msgTab) msgTab.click();
       }
+      return;
+    }
+
+    if (e.target.closest('.floating-nav .nav-item[data-tab]') || e.target.closest('#top-profile-trigger')) {
+      setTimeout(ensureActiveTabHasContent, 50);
     }
   });
 
   renderAllStoryStrips();
-  setTimeout(renderAllStoryStrips, 250);
+  setInterval(() => {
+    renderAllStoryStrips();
+    ensureActiveTabHasContent();
+  }, 500);
 })();
