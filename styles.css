@@ -857,3 +857,233 @@ input:focus, textarea:focus {
   flex-direction: column;
   gap: 4px;
 }
+
+/* XCROLL_PROFILE_APP_SHEET_CSS */
+.profile-cover-banner {
+  position: relative;
+  height: 152px;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(184, 158, 255, 0.45), transparent 55%),
+    radial-gradient(circle at 85% 25%, rgba(124, 93, 250, 0.35), transparent 55%),
+    linear-gradient(135deg, #221b38 0%, #12101a 100%);
+}
+
+.profile-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(20, 18, 29, 0.72), rgba(20, 18, 29, 0.12));
+  pointer-events: none;
+}
+
+.profile-cover-badge {
+  position: relative;
+  z-index: 2;
+  float: right;
+  margin: 12px 12px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(11, 10, 16, 0.76);
+  backdrop-filter: blur(8px);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.profile-modern-body {
+  padding: 0 16px 16px;
+}
+
+.profile-avatar-row {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -42px;
+  margin-bottom: 10px;
+}
+
+.profile-avatar-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.profile-avatar-ring {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lavender), #7c5dfa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.profile-avatar-ring .avatar-circle.lg,
+.profile-avatar-ring .profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--bg-surface);
+}
+
+.profile-avatar-cam-btn {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-surface);
+  background: var(--lavender);
+  color: #0b0a10;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.profile-vibe-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--lavender);
+  background: var(--lavender-dim);
+  border: 1px solid rgba(184, 158, 255, 0.3);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+/* NATIVE-LIKE APP SHEET FOR EDIT PROFILE */
+.app-sheet-backdrop {
+  align-items: flex-end;
+  padding: 12px;
+}
+
+.app-sheet-card {
+  max-width: 480px;
+  border-radius: 26px;
+  padding: 12px 16px 16px;
+  background: #161321;
+  border: 1px solid rgba(184, 158, 255, 0.22);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.app-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 auto 10px;
+}
+
+.app-sheet-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+}
+
+.app-sheet-header h3 {
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+}
+
+.sheet-media-preview {
+  margin-bottom: 14px;
+}
+
+.sheet-banner-preview {
+  position: relative;
+  height: 92px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #251d3d 0%, #14121d 100%);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px;
+}
+
+.sheet-banner-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sheet-pill-action {
+  position: relative;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(11, 10, 16, 0.78);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sheet-avatar-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -22px;
+  padding: 0 12px;
+  position: relative;
+  z-index: 3;
+}
+
+.sheet-avatar-box {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #161321;
+  background: var(--lavender);
+}
+
+.sheet-avatar-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sheet-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.app-sheet-footer {
+  margin-top: 6px;
+}

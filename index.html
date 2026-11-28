@@ -166,19 +166,31 @@
         </div>
       </section>
 
-            <!-- PROFILE VIEW (OPENED VIA TOP-LEFT CIRCLE) -->
+                  <!-- PROFILE VIEW (OPENED VIA TOP-LEFT CIRCLE) -->
       <section id="tab-profile" class="tab-view" aria-label="Profile">
         <div class="card profile-modern-card">
           <div class="profile-cover-banner" id="profile-cover-banner">
-            <button type="button" id="profile-cover-trigger" class="profile-cover-badge" aria-label="Customize profile">Edit</button>
+            <img id="profile-cover-img" class="profile-cover-img hidden" alt="Profile cover banner" />
+            <div class="profile-cover-scrim"></div>
+            <input id="profile-banner-input" type="file" accept="image/*" class="hidden" />
+            <button type="button" id="profile-banner-upload-btn" class="profile-cover-badge" aria-label="Upload cover photo">
+              Upload banner
+            </button>
           </div>
 
           <div class="profile-modern-body">
             <div class="profile-avatar-row">
-              <div class="profile-avatar-ring">
-                <div id="profile-avatar-display" class="avatar-circle lg">V</div>
+              <div class="profile-avatar-picker">
+                <div class="profile-avatar-ring">
+                  <div id="profile-avatar-display" class="avatar-circle lg">V</div>
+                  <img id="profile-avatar-img" class="profile-avatar-img hidden" alt="Profile avatar" />
+                </div>
+                <input id="profile-avatar-input" type="file" accept="image/*" class="hidden" />
+                <button type="button" id="profile-avatar-upload-btn" class="profile-avatar-cam-btn" aria-label="Upload profile photo" title="Upload profile photo">
+                  +
+                </button>
               </div>
-              <span id="profile-vibe-pill" class="profile-vibe-pill">Active on Xcroll</span>
+              <span id="profile-vibe-pill" class="profile-vibe-pill">Creator · Online</span>
             </div>
 
             <div class="profile-modern-identity">
@@ -273,31 +285,57 @@
       </nav>
     </main>
 
-    <!-- EDIT PROFILE MODAL -->
-    <div id="edit-profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Edit Profile">
-      <div class="card modal-card">
-        <div class="modal-header">
-          <h3>Edit profile</h3>
-          <button type="button" id="close-edit-modal" class="btn-ghost-sm">✕</button>
+        <!-- EDIT PROFILE APP SHEET -->
+    <div id="edit-profile-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Edit Profile">
+      <div class="card modal-card app-sheet-card">
+        <div class="app-sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header app-sheet-header">
+          <div>
+            <h3>Edit Profile</h3>
+            <p class="muted-sm">Customize your banner, avatar, and details</p>
+          </div>
+          <button type="button" id="close-edit-modal" class="btn-ghost-sm" aria-label="Close">✕</button>
         </div>
-        <form id="edit-profile-form">
-          <div class="field-group">
-            <label for="edit-name">Display Name</label>
-            <input id="edit-name" type="text" required />
+
+        <form id="edit-profile-form" class="app-sheet-form">
+          <div class="sheet-media-preview">
+            <div class="sheet-banner-preview" id="sheet-banner-preview">
+              <img id="sheet-banner-img" class="hidden" alt="Banner preview" />
+              <button type="button" id="sheet-banner-btn" class="sheet-pill-action">Change Banner</button>
+            </div>
+            <div class="sheet-avatar-preview-row">
+              <div class="sheet-avatar-box">
+                <div id="sheet-avatar-letter" class="avatar-circle lg">V</div>
+                <img id="sheet-avatar-img" class="hidden" alt="Avatar preview" />
+              </div>
+              <button type="button" id="sheet-avatar-btn" class="btn-outline-pill">Change Avatar</button>
+            </div>
           </div>
-          <div class="field-group">
-            <label for="edit-bio">Bio</label>
-            <textarea id="edit-bio" rows="3" placeholder="Tell the community a bit about yourself..."></textarea>
+
+          <div class="sheet-field-group">
+            <div class="field-group">
+              <label for="edit-name">Display Name</label>
+              <input id="edit-name" type="text" required />
+            </div>
+            <div class="field-group">
+              <label for="edit-bio">Bio</label>
+              <textarea id="edit-bio" rows="3" placeholder="Share a short intro about who you are..."></textarea>
+            </div>
+            <div class="sheet-two-col">
+              <div class="field-group">
+                <label for="edit-country">Country</label>
+                <input id="edit-country" type="text" placeholder="e.g. Ghana" />
+              </div>
+              <div class="field-group">
+                <label for="edit-interests">Interests</label>
+                <input id="edit-interests" type="text" placeholder="Design, Music, Travel" />
+              </div>
+            </div>
           </div>
-          <div class="field-group">
-            <label for="edit-country">Country</label>
-            <input id="edit-country" type="text" placeholder="e.g. Ghana" />
+
+          <div class="app-sheet-footer">
+            <button type="submit" class="btn-primary full-width">Save Profile</button>
           </div>
-          <div class="field-group">
-            <label for="edit-interests">Interests (comma separated)</label>
-            <input id="edit-interests" type="text" placeholder="Travel, Design, Music" />
-          </div>
-          <button type="submit" class="btn-primary full-width">Save Changes</button>
         </form>
       </div>
     </div>

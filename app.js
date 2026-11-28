@@ -1024,3 +1024,115 @@
     }
   });
 })();
+
+/* XCROLL_PROFILE_MEDIA_JS */
+(function initProfileMediaUploads() {
+  const BANNER_KEY = 'xcroll_profile_banner_dataurl';
+  const AVATAR_KEY = 'xcroll_profile_avatar_dataurl';
+
+  function applyMediaState() {
+    const bannerUrl = localStorage.getItem(BANNER_KEY) || '';
+    const avatarUrl = localStorage.getItem(AVATAR_KEY) || '';
+
+    const coverImg = document.getElementById('profile-cover-img');
+    const sheetBannerImg = document.getElementById('sheet-banner-img');
+    [coverImg, sheetBannerImg].forEach((img) => {
+      if (!img) return;
+      if (bannerUrl) {
+        img.src = bannerUrl;
+        img.classList.remove('hidden');
+      } else {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+      }
+    });
+
+    const avatarImg = document.getElementById('profile-avatar-img');
+    const avatarLetter = document.getElementById('profile-avatar-display');
+    const sheetAvatarImg = document.getElementById('sheet-avatar-img');
+    const sheetAvatarLetter = document.getElementById('sheet-avatar-letter');
+    const topTrigger = document.getElementById('top-profile-trigger');
+
+    const nameEl = document.getElementById('profile-name');
+    const initial = ((nameEl && nameEl.textContent && nameEl.textContent.trim().charAt(0)) || 'V').toUpperCase();
+
+    if (avatarLetter) avatarLetter.textContent = initial;
+    if (sheetAvatarLetter) sheetAvatarLetter.textContent = initial;
+
+    if (avatarUrl) {
+      if (avatarImg) {
+        avatarImg.src = avatarUrl;
+        avatarImg.classList.remove('hidden');
+      }
+      if (avatarLetter) avatarLetter.classList.add('hidden');
+      if (sheetAvatarImg) {
+        sheetAvatarImg.src = avatarUrl;
+        sheetAvatarImg.classList.remove('hidden');
+      }
+      if (sheetAvatarLetter) sheetAvatarLetter.classList.add('hidden');
+      if (topTrigger) {
+        topTrigger.innerHTML = '<img src="' + avatarUrl + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />';
+      }
+    } else {
+      if (avatarImg) {
+        avatarImg.removeAttribute('src');
+        avatarImg.classList.add('hidden');
+      }
+      if (avatarLetter) avatarLetter.classList.remove('hidden');
+      if (sheetAvatarImg) {
+        sheetAvatarImg.removeAttribute('src');
+        sheetAvatarImg.classList.add('hidden');
+      }
+      if (sheetAvatarLetter) sheetAvatarLetter.classList.remove('hidden');
+      if (topTrigger && !topTrigger.querySelector('img')) {
+        topTrigger.textContent = initial;
+      }
+    }
+  }
+
+  function readImageFile(file, storageKey) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        try {
+          localStorage.setItem(storageKey, reader.result);
+        } catch (_) {}
+        applyMediaState();
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'profile-banner-upload-btn' || e.target.id === 'sheet-banner-btn') {
+      const inp = document.getElementById('profile-banner-input');
+      if (inp) inp.click();
+      return;
+    }
+
+    if (e.target.id === 'profile-avatar-upload-btn' || e.target.id === 'sheet-avatar-btn') {
+      const inp = document.getElementById('profile-avatar-input');
+      if (inp) inp.click();
+      return;
+    }
+
+    if (e.target.id === 'edit-profile-btn' || e.target.id === 'glance-edit-link' || e.target.id === 'profile-cover-trigger') {
+      setTimeout(applyMediaState, 30);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'profile-banner-input' && e.target.files && e.target.files[0]) {
+      readImageFile(e.target.files[0], BANNER_KEY);
+      e.target.value = '';
+    }
+    if (e.target.id === 'profile-avatar-input' && e.target.files && e.target.files[0]) {
+      readImageFile(e.target.files[0], AVATAR_KEY);
+      e.target.value = '';
+    }
+  });
+
+  applyMediaState();
+  setInterval(applyMediaState, 600);
+})();
