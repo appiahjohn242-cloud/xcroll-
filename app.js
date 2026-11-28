@@ -811,3 +811,83 @@
   ensureAvatar();
   setInterval(ensureAvatar, 600);
 })();
+
+/* XCROLL_ROUND_STORIES_JS */
+(function initRoundDiscoveryStories() {
+  const DISCOVERY_STORIES = [
+    { handle: 'amara', name: 'Amara Okafor', country: 'Nigeria', caption: 'Golden hour street rhythm in Lagos — sharing daily visual stories.' },
+    { handle: 'kenji', name: 'Kenji Takahashi', country: 'Japan', caption: 'Quiet morning rain & sound notes from a small studio.' },
+    { handle: 'sofia', name: 'Sofia Alvarez', country: 'Colombia', caption: 'Fresh roast notes, trail runs, and community meetups.' },
+    { handle: 'kwame', name: 'Kwame Mensah', country: 'Ghana', caption: 'Building creators tools and sharing real-world moments from Accra.' },
+    { handle: 'nadia', name: 'Nadia Benali', country: 'Morocco', caption: 'Color studies, street photography, and short creator clips.' }
+  ];
+
+  let selectedStory = null;
+
+  function escText(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderRoundStories() {
+    const strip = document.getElementById('round-stories-strip');
+    if (!strip) return;
+    strip.innerHTML = DISCOVERY_STORIES.map((item, idx) => `
+      <button type="button" class="round-story-item" data-story-index="${idx}">
+        <span class="round-story-ring">
+          <span class="round-story-inner">${escText(item.name.charAt(0).toUpperCase())}</span>
+        </span>
+        <span class="round-story-name">${escText(item.name.split(' ')[0])}</span>
+      </button>
+    `).join('');
+  }
+
+  document.addEventListener('click', (e) => {
+    const storyBtn = e.target.closest('.round-story-item[data-story-index]');
+    if (storyBtn) {
+      const idx = Number(storyBtn.dataset.storyIndex);
+      const item = DISCOVERY_STORIES[idx];
+      if (!item) return;
+      selectedStory = item;
+
+      const card = document.getElementById('story-preview-card');
+      const av = document.getElementById('story-preview-avatar');
+      const nm = document.getElementById('story-preview-name');
+      const mt = document.getElementById('story-preview-meta');
+      const cp = document.getElementById('story-preview-caption');
+
+      if (av) av.textContent = item.name.charAt(0).toUpperCase();
+      if (nm) nm.textContent = item.name;
+      if (mt) mt.textContent = '@' + item.handle + ' · ' + item.country;
+      if (cp) cp.textContent = item.caption;
+      if (card) card.classList.remove('hidden');
+      return;
+    }
+
+    if (e.target.id === 'close-story-preview') {
+      const card = document.getElementById('story-preview-card');
+      if (card) card.classList.add('hidden');
+      return;
+    }
+
+    if (e.target.id === 'story-preview-follow' && selectedStory) {
+      const followBtn = document.querySelector('[data-toggle-follow="' + selectedStory.handle + '"]');
+      if (followBtn) followBtn.click();
+      return;
+    }
+
+    if (e.target.id === 'story-preview-chat' && selectedStory) {
+      const chatBtn = document.querySelector('[data-open-thread="' + selectedStory.handle + '"]');
+      if (chatBtn) {
+        chatBtn.click();
+      } else {
+        const msgTab = document.querySelector('.floating-nav .nav-item[data-tab="messages"]');
+        if (msgTab) msgTab.click();
+      }
+      const card = document.getElementById('story-preview-card');
+      if (card) card.classList.add('hidden');
+    }
+  });
+
+  renderRoundStories();
+  setTimeout(renderRoundStories, 250);
+})();
