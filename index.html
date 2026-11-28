@@ -136,6 +136,13 @@
               </div>
             </div>
 
+            <div class="monetize-toggle-row">
+              <div>
+                <strong>Monetize this post</strong>
+                <div class="muted-sm">Open to all creators with no follower threshold</div>
+              </div>
+              <input id="post-monetize-toggle" type="checkbox" checked aria-label="Monetize this post" />
+            </div>
             <div class="composer-footer" style="margin-top:12px;display:flex;justify-content:flex-end;">
               <button type="submit" class="btn-primary">Publish Post</button>
             </div>
@@ -173,7 +180,7 @@
         </div>
       </section>
 
-                  <!-- PROFILE VIEW (OPENED VIA TOP-LEFT CIRCLE) -->
+                        <!-- PROFILE VIEW (OPENED VIA TOP-LEFT CIRCLE) -->
       <section id="tab-profile" class="tab-view" aria-label="Profile">
         <div class="card profile-modern-card">
           <div class="profile-cover-banner" id="profile-cover-banner">
@@ -197,13 +204,15 @@
                   +
                 </button>
               </div>
-              <span id="profile-vibe-pill" class="profile-vibe-pill">Creator · Online</span>
             </div>
 
             <div class="profile-modern-identity">
-              <h2 id="profile-name">Member</h2>
-              <p id="profile-email" class="muted-sm">you@example.com</p>
-              <p id="profile-bio" class="profile-modern-bio">A bio is not available on this account yet.</p>
+              <div class="profile-name-line">
+                <h2 id="profile-name">Member</h2>
+                <span id="profile-verified-badge" class="profile-verified-badge hidden" title="Verified Creator" aria-label="Verified Creator">✓</span>
+              </div>
+              <p id="profile-handle-display" class="profile-handle-text">@member</p>
+              <p id="profile-bio" class="profile-modern-bio">Creating content and earning on Xcroll.</p>
             </div>
 
             <div class="profile-stats-row">
@@ -212,42 +221,95 @@
               <div><strong id="stat-posts">0</strong> <span>Posts</span></div>
             </div>
 
-            <div class="profile-cta-grid">
-              <button type="button" id="edit-profile-btn" class="btn-primary compact">Edit profile</button>
-              <button type="button" id="profile-dashboard-btn" class="btn-outline-pill">Creator Dashboard</button>
-              <button type="button" id="profile-new-post-btn" class="btn-outline-pill">+ Post</button>
+            <!-- CREATOR EARNINGS CARD (REAL DATA ONLY) -->
+            <div class="creator-earnings-card" id="profile-earnings-card">
+              <div class="earnings-card-top">
+                <div>
+                  <span class="eyebrow">CREATOR EARNINGS</span>
+                  <div id="earnings-available" class="earnings-primary-amount">—</div>
+                  <div class="muted-sm">Available earnings</div>
+                </div>
+                <span class="earnings-open-pill">Open monetization</span>
+              </div>
+
+              <div class="earnings-sub-grid">
+                <div class="earnings-sub-box">
+                  <span class="muted-sm">Today's earnings</span>
+                  <strong id="earnings-today">—</strong>
+                </div>
+                <div class="earnings-sub-box">
+                  <span class="muted-sm">Lifetime earnings</span>
+                  <strong id="earnings-lifetime">—</strong>
+                </div>
+              </div>
+
+              <div class="earnings-card-foot">
+                <button type="button" id="open-earnings-payments-btn" class="earnings-studio-link">
+                  Earnings &amp; Payments
+                </button>
+                <button type="button" id="open-creator-studio-from-earnings" class="earnings-studio-link">
+                  Creator Studio →
+                </button>
+              </div>
             </div>
 
-            <div class="profile-subtabs" role="tablist" aria-label="Profile sections">
-              <button type="button" class="profile-subtab active" data-profile-tab="all">All</button>
-              <button type="button" class="profile-subtab" data-profile-tab="posts">Posts</button>
-              <button type="button" class="profile-subtab" data-profile-tab="about">At a glance</button>
+            <!-- 4 PROFILE ACTIONS -->
+            <div class="profile-actions-4grid">
+              <button type="button" id="edit-profile-btn" class="btn-primary compact">Edit profile</button>
+              <button type="button" id="share-profile-btn" class="btn-outline-pill">Share profile</button>
+              <button type="button" id="profile-dashboard-btn" class="btn-outline-pill">Creator Studio</button>
+              <button type="button" id="profile-new-post-btn" class="btn-outline-pill">Create post</button>
+            </div>
+
+            <!-- CONTENT NAVIGATION: POSTS, REELS, MEDIA, ABOUT -->
+            <div class="profile-subtabs" role="tablist" aria-label="Profile content navigation">
+              <button type="button" class="profile-subtab active" data-profile-tab="posts">Posts</button>
+              <button type="button" class="profile-subtab" data-profile-tab="reels">Reels</button>
+              <button type="button" class="profile-subtab" data-profile-tab="media">Media</button>
+              <button type="button" class="profile-subtab" data-profile-tab="about">About</button>
             </div>
           </div>
         </div>
 
-        <div id="profile-glance-panel" class="card profile-glance-card">
+        <!-- ABOUT TAB PANEL -->
+        <div id="profile-about-panel" class="card profile-glance-card hidden">
           <div class="glance-head">
-            <h3>At a glance</h3>
+            <h3>About</h3>
             <button type="button" id="glance-edit-link" class="glance-link-btn">Edit</button>
           </div>
-          <div class="glance-rows">
+          <div class="about-detail-list">
             <div class="glance-item">
               <span class="eyebrow">COUNTRY</span>
-              <strong id="profile-country">Ghana</strong>
+              <strong id="profile-country">Not set</strong>
             </div>
             <div class="glance-item">
               <span class="eyebrow">INTERESTS</span>
-              <strong id="profile-interests">Not available</strong>
+              <strong id="profile-interests">Not set</strong>
+            </div>
+            <div class="glance-item">
+              <span class="eyebrow">MONETIZATION</span>
+              <strong>Open to all creators (no follower minimum)</strong>
+            </div>
+            <div class="glance-item">
+              <span class="eyebrow">JOINED</span>
+              <strong id="profile-joined-date">Xcroll Creator</strong>
             </div>
           </div>
         </div>
 
+        <!-- POSTS / REELS / MEDIA FEED PANEL -->
         <div id="profile-posts-panel">
-          <div class="section-subhead">
-            <h3>Your posts</h3>
+          <div class="section-subhead profile-feed-head">
+            <h3 id="profile-content-heading">Posts</h3>
+            <span class="muted-sm">Newest first</span>
           </div>
           <div id="profile-posts-list" class="stack-list"></div>
+        </div>
+
+        <!-- SEPARATE LABELLED 320x50 AD SLOT (ONLY SHOWN WHEN AUTHORIZED) -->
+        <div id="xcroll-ad-slot-320x50" class="xcroll-ad-container hidden" data-ad-authorized="false" aria-label="Sponsored placement">
+          <span class="xcroll-ad-label">Sponsored</span>
+          <div id="xcroll-ad-320x50-inner" class="xcroll-ad-box-320x50"></div>
         </div>
       </section>
 
@@ -501,6 +563,182 @@
         </div>
 
         <button type="button" id="dash-create-post-btn" class="btn-primary full-width">Create New Post</button>
+      </div>
+    </div>
+
+        <!-- FACEBOOK-STYLE PROFILE MENU SHEET -->
+    <div id="xcroll-menu-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Account Menu">
+      <div class="card modal-card app-sheet-card xcroll-menu-card">
+        <div class="app-sheet-handle" aria-hidden="true"></div>
+        <div class="menu-top-bar">
+          <div class="menu-title-group">
+            <button type="button" id="close-menu-modal" class="menu-back-btn" aria-label="Back">←</button>
+            <h3>Menu</h3>
+          </div>
+          <button type="button" id="menu-settings-quick" class="menu-icon-btn" aria-label="Settings & Privacy" title="Settings & Privacy">⚙</button>
+        </div>
+
+        <div class="menu-account-card">
+          <div class="menu-account-row" id="menu-view-profile-row">
+            <div class="menu-account-left">
+              <div id="menu-avatar-display" class="avatar-circle sm">V</div>
+              <div>
+                <strong id="menu-profile-name">Member</strong>
+                <div class="muted-sm">Profile</div>
+              </div>
+            </div>
+            <span class="menu-chevron">›</span>
+          </div>
+        </div>
+
+        <div class="menu-shortcuts-grid">
+          <button type="button" class="menu-tile" data-menu-action="profile">
+            <span class="menu-tile-icon">👤</span>
+            <strong>Profile</strong>
+            <span class="muted-sm">Your creator page</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="studio">
+            <span class="menu-tile-icon">📊</span>
+            <strong>Creator Studio</strong>
+            <span class="muted-sm">Analytics &amp; default toggle</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="earnings">
+            <span class="menu-tile-icon">💳</span>
+            <strong>Earnings &amp; Payments</strong>
+            <span class="muted-sm">Payouts &amp; history</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="messages">
+            <span class="menu-tile-icon">💬</span>
+            <strong>Messages</strong>
+            <span class="muted-sm">Direct conversations</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="community">
+            <span class="menu-tile-icon">👥</span>
+            <strong>Community</strong>
+            <span class="muted-sm">Creators &amp; people</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="saved">
+            <span class="menu-tile-icon">🔖</span>
+            <strong>Saved Posts</strong>
+            <span class="muted-sm">Bookmarked items</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="settings">
+            <span class="menu-tile-icon">⚙️</span>
+            <strong>Settings &amp; Privacy</strong>
+            <span class="muted-sm">Account &amp; visibility</span>
+          </button>
+
+          <button type="button" class="menu-tile" data-menu-action="help">
+            <span class="menu-tile-icon">❓</span>
+            <strong>Help &amp; Support</strong>
+            <span class="muted-sm">Monetization &amp; guides</span>
+          </button>
+        </div>
+
+        <button type="button" id="logout-btn" class="menu-signout-btn">
+          Log Out
+        </button>
+      </div>
+    </div>
+
+    <!-- CREATOR STUDIO MODAL -->
+    <div id="creator-dashboard-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Creator Studio">
+      <div class="card modal-card app-sheet-card">
+        <div class="app-sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header app-sheet-header">
+          <div>
+            <h3>Creator Studio</h3>
+            <p class="muted-sm">Open monetization with no follower minimum</p>
+          </div>
+          <button type="button" id="close-dashboard-modal" class="btn-ghost-sm" aria-label="Close">✕</button>
+        </div>
+
+        <div class="dashboard-metrics-grid">
+          <div class="dash-metric-tile">
+            <span class="eyebrow">FOLLOWERS</span>
+            <strong id="dash-followers">0</strong>
+            <span class="muted-sm">Current followers</span>
+          </div>
+          <div class="dash-metric-tile">
+            <span class="eyebrow">POSTS</span>
+            <strong id="dash-posts">0</strong>
+            <span class="muted-sm">Published posts</span>
+          </div>
+          <div class="dash-metric-tile">
+            <span class="eyebrow">AVAILABLE</span>
+            <strong id="studio-earnings-available">—</strong>
+            <span class="muted-sm">Account balance</span>
+          </div>
+          <div class="dash-metric-tile">
+            <span class="eyebrow">LIFETIME</span>
+            <strong id="studio-earnings-lifetime">—</strong>
+            <span class="muted-sm">Recorded earnings</span>
+          </div>
+        </div>
+
+        <div class="monetize-toggle-row" style="margin-bottom:14px;">
+          <div>
+            <strong>Default monetization on new posts</strong>
+            <div class="muted-sm">Can also be toggled per post in composer</div>
+          </div>
+          <input id="default-monetize-switch" type="checkbox" checked aria-label="Default monetization on new posts" />
+        </div>
+
+        <div class="profile-actions-4grid" style="margin-bottom:0;">
+          <button type="button" id="studio-open-payments-btn" class="btn-outline-pill">Earnings &amp; Payments</button>
+          <button type="button" id="dash-create-post-btn" class="btn-primary compact">Create Post</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEDICATED EARNINGS & PAYMENTS SHEET -->
+    <div id="earnings-payments-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Earnings and Payments">
+      <div class="card modal-card app-sheet-card">
+        <div class="app-sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header app-sheet-header">
+          <div>
+            <h3>Earnings &amp; Payments</h3>
+            <p class="muted-sm">Balance, payout methods, withdrawals &amp; history</p>
+          </div>
+          <button type="button" id="close-payments-modal" class="btn-ghost-sm" aria-label="Close">✕</button>
+        </div>
+
+        <div class="earnings-sub-grid" style="margin-bottom:12px;">
+          <div class="earnings-sub-box">
+            <span class="muted-sm">Available balance</span>
+            <strong id="payments-available-balance">—</strong>
+          </div>
+          <div class="earnings-sub-box">
+            <span class="muted-sm">Lifetime earned</span>
+            <strong id="payments-lifetime-balance">—</strong>
+          </div>
+        </div>
+
+        <div class="payments-section-card">
+          <span class="eyebrow">PAYOUT METHOD</span>
+          <p id="payments-method-summary" class="muted-sm" style="margin-top:4px;">No payout method configured yet.</p>
+        </div>
+
+        <form id="withdrawal-request-form" class="payments-section-card">
+          <span class="eyebrow">REQUEST WITHDRAWAL</span>
+          <div class="field-group" style="margin-top:8px;margin-bottom:10px;">
+            <input id="withdrawal-amount-input" type="number" step="0.01" min="0.01" placeholder="Enter withdrawal amount" />
+          </div>
+          <button type="submit" class="btn-primary full-width">Submit Withdrawal Request</button>
+        </form>
+
+        <div class="payments-section-card">
+          <span class="eyebrow">TRANSACTION HISTORY</span>
+          <div id="payments-transactions-list" class="muted-sm" style="margin-top:6px;">
+            No transactions recorded yet.
+          </div>
+        </div>
       </div>
     </div>
 

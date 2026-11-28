@@ -1313,3 +1313,18 @@ textarea {
   color: var(--lavender);
   margin-bottom: 4px;
 }
+
+/* XCROLL_PAYMENTS_AND_STUDIO_CSS */
+.about-detail-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.payments-section-card {
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+}

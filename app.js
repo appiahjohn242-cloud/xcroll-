@@ -1270,3 +1270,144 @@
   syncTopRightMenuVisibility();
   setInterval(syncTopRightMenuVisibility, 350);
 })();
+
+/* XCROLL_PAYMENTS_AND_STUDIO_JS */
+(function initPaymentsAndStudioControls() {
+  const DEFAULT_MON_KEY = 'xcroll_default_post_monetization';
+
+  function syncDefaultMonetizeToggle() {
+    const sw = document.getElementById('default-monetize-switch');
+    const postToggle = document.getElementById('post-monetize-toggle');
+    const saved = localStorage.getItem(DEFAULT_MON_KEY);
+    const enabled = saved === null ? true : saved === 'true';
+    if (sw && document.activeElement !== sw) sw.checked = enabled;
+    if (postToggle && postToggle.dataset.userTouched !== 'true') {
+      postToggle.checked = enabled;
+    }
+  }
+
+  function hydratePaymentsAndStudio() {
+    const realEarnings =
+      window.__XCROLL_EARNINGS__ ||
+      (window.XCROLL_STATE && window.XCROLL_STATE.earnings) ||
+      null;
+
+    const availText =
+      realEarnings && typeof realEarnings.available !== 'undefined'
+        ? String(realEarnings.available)
+        : '—';
+    const lifeText =
+      realEarnings && typeof realEarnings.lifetime !== 'undefined'
+        ? String(realEarnings.lifetime)
+        : '—';
+
+    ['studio-earnings-available', 'payments-available-balance'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = availText;
+    });
+    ['studio-earnings-lifetime', 'payments-lifetime-balance'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = lifeText;
+    });
+
+    const methodEl = document.getElementById('payments-method-summary');
+    if (methodEl) {
+      const method = realEarnings && realEarnings.payoutMethod;
+      methodEl.textContent = method ? String(method) : 'No payout method configured yet.';
+    }
+
+    const txEl = document.getElementById('payments-transactions-list');
+    if (txEl) {
+      const txList = realEarnings && Array.isArray(realEarnings.transactions) ? realEarnings.transactions : [];
+      if (txList.length > 0) {
+        txEl.innerHTML = txList
+          .map((t) => '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);">' + String(t.label || t) + '</div>')
+          .join('');
+      } else {
+        txEl.textContent = 'No transactions recorded yet.';
+      }
+    }
+
+    // Mark monetized posts where enabled
+    document.querySelectorAll('#feed-list .card, #profile-posts-list .card').forEach((card) => {
+      if (card.querySelector('.post-monetized-pill')) return;
+      const postToggle = document.getElementById('post-monetize-toggle');
+      const isMonetized = card.dataset.monetized === 'true' || (!card.dataset.monetized && postToggle && postToggle.checked);
+      if (isMonetized) {
+        const head = card.querySelector('.post-head');
+        if (head) {
+          const pill = document.createElement('span');
+          pill.className = 'post-monetized-pill';
+          pill.textContent = 'Monetized';
+          head.appendChild(pill);
+        }
+      }
+    });
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'post-monetize-toggle') {
+      e.target.dataset.userTouched = 'true';
+    }
+    if (e.target.id === 'default-monetize-switch') {
+      localStorage.setItem(DEFAULT_MON_KEY, String(e.target.checked));
+      const postToggle = document.getElementById('post-monetize-toggle');
+      if (postToggle && postToggle.dataset.userTouched !== 'true') {
+        postToggle.checked = e.target.checked;
+      }
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'open-earnings-payments-btn' || e.target.id === 'studio-open-payments-btn') {
+      const dash = document.getElementById('creator-dashboard-modal');
+      if (dash) dash.classList.add('hidden');
+      const pay = document.getElementById('earnings-payments-modal');
+      if (pay) {
+        hydratePaymentsAndStudio();
+        pay.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (e.target.id === 'close-payments-modal' || e.target.id === 'earnings-payments-modal') {
+      const pay = document.getElementById('earnings-payments-modal');
+      if (pay) pay.classList.add('hidden');
+      return;
+    }
+
+    const tile = e.target.closest('.menu-tile[data-menu-action="earnings"]');
+    if (tile) {
+      const menuModal = document.getElementById('xcroll-menu-modal');
+      if (menuModal) menuModal.classList.add('hidden');
+      const pay = document.getElementById('earnings-payments-modal');
+      if (pay) {
+        hydratePaymentsAndStudio();
+        pay.classList.remove('hidden');
+      }
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.id === 'withdrawal-request-form') {
+      e.preventDefault();
+      const input = document.getElementById('withdrawal-amount-input');
+      const amt = input ? input.value.trim() : '';
+      const toast = document.getElementById('toast');
+      if (toast) {
+        toast.textContent = amt
+          ? 'Withdrawal request for ' + amt + ' requires backend payout verification.'
+          : 'Enter a valid withdrawal amount first.';
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+    }
+  });
+
+  syncDefaultMonetizeToggle();
+  hydratePaymentsAndStudio();
+  setInterval(() => {
+    syncDefaultMonetizeToggle();
+    hydratePaymentsAndStudio();
+  }, 800);
+})();
