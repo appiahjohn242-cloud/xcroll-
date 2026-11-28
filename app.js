@@ -1800,3 +1800,872 @@
 
   syncMenuIdentityAndAccounts();
 })();
+
+/* XCROLL_FULLSCREEN_EDIT_PROFILE_JS */
+(function initFullScreenEditProfile() {
+  const INTEREST_OPTIONS = [
+    'Technology',
+    'Football',
+    'Music',
+    'Fashion',
+    'Business',
+    'Gaming',
+    'Design',
+    'Travel',
+    'Photography',
+    'Science',
+    'Sports',
+    'Entertainment',
+  ];
+
+  const COUNTRIES = [
+    'Ghana', 'Nigeria', 'Kenya', 'South Africa', 'United States', 'United Kingdom',
+    'Canada', 'Germany', 'France', 'Netherlands', 'Brazil', 'India', 'Japan',
+    'South Korea', 'Australia', 'United Arab Emirates', 'Egypt', 'Morocco',
+    'Ethiopia', 'Uganda', 'Tanzania', 'Rwanda', 'Senegal', 'Côte d’Ivoire',
+    'Cameroon', 'Spain', 'Italy', 'Sweden', 'Norway', 'Mexico', 'Argentina',
+    'Colombia', 'Chile', 'Singapore', 'Malaysia', 'Indonesia', 'Philippines',
+  ];
+
+  const SOCIAL_PLATFORMS = [
+    { key: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/username' },
+    { key: 'facebook', label: 'Facebook', placeholder: 'https://facebook.com/username' },
+    { key: 'x', label: 'X (Twitter)', placeholder: 'https://x.com/username' },
+    { key: 'tiktok', label: 'TikTok', placeholder: 'https://tiktok.com/@username' },
+    { key: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/@channel' },
+    { key: 'website', label: 'Personal Website', placeholder: 'https://yourportfolio.com' },
+  ];
+
+  let baselineSnapshot = '';
+  let draftCoverDataUrl = '';
+  let draftAvatarDataUrl = '';
+  let selectedInterests = [];
+  let socialState = {};
+  let usernameValid = true;
+  let previewMode = false;
+
+  // Cropper state
+  let cropTarget = 'avatar';
+  let cropImg = null;
+  let cropZoom = 1;
+  let cropOffsetX = 0;
+  let cropOffsetY = 0;
+  let cropDragging = false;
+  let cropStartX = 0;
+  let cropStartY = 0;
+
+  function getEditor() {
+    return document.getElementById('edit-profile-modal');
+  }
+
+  function getSavedProfileExtras() {
+    try {
+      return JSON.parse(localStorage.getItem('xcroll_profile_extras_v1') || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function isValidOptionalUrl(raw) {
+    const val = (raw || '').trim();
+    if (!val) return true;
+    try {
+      const u = new URL(val);
+      return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function renderSocialRows() {
+    const container = document.getElementById('xedit-social-rows');
+    if (!container) return;
+    container.innerHTML = SOCIAL_PLATFORMS.map((p) => {
+      const entry = socialState[p.key] || { url: '', visible: true };
+      return (
+        '<div class="xedit-social-item">' +
+        '<div class="xedit-social-top">' +
+        '<strong>' + p.label + '</strong>' +
+        '<label class="xedit-vis-label">' +
+        '<input type="checkbox" data-social-vis="' + p.key + '"' + (entry.visible !== false ? ' checked' : '') + ' />' +
+        '<span>Public</span>' +
+        '</label>' +
+        '</div>' +
+        '<input type="url" data-social-url="' + p.key + '" value="' + String(entry.url || '').replace(/"/g, '&quot;') + '" placeholder="' + p.placeholder + '" />' +
+        '<small class="xedit-error hidden" data-social-err="' + p.key + '">Enter a valid http:// or https:// URL.</small>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderInterestUI(filterText) {
+    const selectedWrap = document.getElementById('xedit-selected-interests');
+    const poolWrap = document.getElementById('xedit-interest-pool');
+    const countEl = document.getElementById('xedit-interest-count');
+    const hiddenEl = document.getElementById('edit-interests');
+
+    if (countEl) countEl.textContent = selectedInterests.length + ' selected';
+    if (hiddenEl) hiddenEl.value = selectedInterests.join(', ');
+
+    if (selectedWrap) {
+      selectedWrap.innerHTML = selectedInterests
+        .map(
+          (item) =>
+            '<button type="button" class="xedit-chip selected" data-remove-interest="' +
+            item +
+            '"><span>' +
+            item +
+            '</span><span>✕</span></button>'
+        )
+        .join('');
+    }
+
+    if (poolWrap) {
+      const q = (filterText || '').trim().toLowerCase();
+      const filtered = INTEREST_OPTIONS.filter(
+        (opt) => !selectedInterests.includes(opt) && (!q || opt.toLowerCase().includes(q))
+      );
+      poolWrap.innerHTML = filtered
+        .map(
+          (item) =>
+            '<button type="button" class="xedit-chip" data-add-interest="' +
+            item +
+            '">+ ' +
+            item +
+            '</button>'
+        )
+        .join('');
+    }
+  }
+
+  function renderCountryDropdown(query) {
+    const dd = document.getElementById('xedit-country-dropdown');
+    if (!dd) return;
+    const q = (query || '').trim().toLowerCase();
+    const matches = COUNTRIES.filter((c) => !q || c.toLowerCase().includes(q));
+    if (!matches.length) {
+      dd.classList.add('hidden');
+      return;
+    }
+    dd.innerHTML = matches
+      .map(
+        (c) =>
+          '<button type="button" class="xedit-country-opt" data-pick-country="' +
+          c +
+          '">' +
+          c +
+          '</button>'
+      )
+      .join('');
+    dd.classList.remove('hidden');
+  }
+
+  function refreshMediaPreviews() {
+    const coverImg = document.getElementById('xedit-cover-preview');
+    const coverCropBtn = document.getElementById('xedit-cover-crop-btn');
+    const coverRemoveBtn = document.getElementById('xedit-cover-remove-btn');
+    if (coverImg) {
+      if (draftCoverDataUrl) {
+        coverImg.src = draftCoverDataUrl;
+        coverImg.classList.remove('hidden');
+        if (coverCropBtn) coverCropBtn.classList.remove('hidden');
+        if (coverRemoveBtn) coverRemoveBtn.classList.remove('hidden');
+      } else {
+        coverImg.removeAttribute('src');
+        coverImg.classList.add('hidden');
+        if (coverCropBtn) coverCropBtn.classList.add('hidden');
+        if (coverRemoveBtn) coverRemoveBtn.classList.add('hidden');
+      }
+    }
+
+    const avImg = document.getElementById('xedit-avatar-preview');
+    const avFallback = document.getElementById('xedit-avatar-fallback');
+    const avCropBtn = document.getElementById('xedit-avatar-crop-btn');
+    const avRemoveBtn = document.getElementById('xedit-avatar-remove-btn');
+    const nameInput = document.getElementById('edit-display-name');
+    if (avFallback && nameInput) {
+      avFallback.textContent = ((nameInput.value || 'V').trim().charAt(0) || 'V').toUpperCase();
+    }
+    if (avImg) {
+      if (draftAvatarDataUrl) {
+        avImg.src = draftAvatarDataUrl;
+        avImg.classList.remove('hidden');
+        if (avFallback) avFallback.classList.add('hidden');
+        if (avCropBtn) avCropBtn.classList.remove('hidden');
+        if (avRemoveBtn) avRemoveBtn.classList.remove('hidden');
+      } else {
+        avImg.removeAttribute('src');
+        avImg.classList.add('hidden');
+        if (avFallback) avFallback.classList.remove('hidden');
+        if (avCropBtn) avCropBtn.classList.add('hidden');
+        if (avRemoveBtn) avRemoveBtn.classList.add('hidden');
+      }
+    }
+  }
+
+  function currentFormSnapshot() {
+    const name = ((document.getElementById('edit-display-name') || {}).value || '').trim();
+    const username = ((document.getElementById('edit-username') || {}).value || '').trim();
+    const bio = ((document.getElementById('edit-bio') || {}).value || '').trim();
+    const website = ((document.getElementById('edit-website') || {}).value || '').trim();
+    const country = ((document.getElementById('edit-country') || {}).value || '').trim();
+    return JSON.stringify({
+      name,
+      username,
+      bio,
+      website,
+      country,
+      interests: selectedInterests,
+      socials: socialState,
+      cover: draftCoverDataUrl,
+      avatar: draftAvatarDataUrl,
+    });
+  }
+
+  function checkUsernameAvailability(rawUsername) {
+    const statusEl = document.getElementById('xedit-username-status');
+    const clean = (rawUsername || '').trim().toLowerCase();
+    if (!statusEl) return true;
+
+    if (!clean) {
+      statusEl.textContent = 'Username is required.';
+      statusEl.className = 'xedit-hint bad';
+      usernameValid = false;
+      return false;
+    }
+    if (!/^[a-z0-9_]{3,30}$/.test(clean)) {
+      statusEl.textContent = 'Use 3–30 lowercase letters, numbers, or underscores.';
+      statusEl.className = 'xedit-hint bad';
+      usernameValid = false;
+      return false;
+    }
+
+    // Check against known directory/posts in state without fabricating users
+    const currentEmail = ((document.getElementById('profile-email') || {}).textContent || '').trim();
+    const state = window.XCROLL_STATE || {};
+    const users = Array.isArray(state.users) ? state.users : [];
+    const taken = users.some((u) => {
+      if (!u) return false;
+      if (currentEmail && u.email === currentEmail) return false;
+      const uHandle = String(u.username || u.handle || '').replace(/^@/, '').toLowerCase();
+      return uHandle === clean;
+    });
+
+    if (taken) {
+      statusEl.textContent = '@' + clean + ' is already taken.';
+      statusEl.className = 'xedit-hint bad';
+      usernameValid = false;
+      return false;
+    }
+
+    statusEl.textContent = '@' + clean + ' is available.';
+    statusEl.className = 'xedit-hint ok';
+    usernameValid = true;
+    return true;
+  }
+
+  function validateFormAndDirtyState() {
+    const nameInput = document.getElementById('edit-display-name');
+    const usernameInput = document.getElementById('edit-username');
+    const bioInput = document.getElementById('edit-bio');
+    const websiteInput = document.getElementById('edit-website');
+    const errName = document.getElementById('xedit-err-name');
+    const errWebsite = document.getElementById('xedit-err-website');
+    const bioCounter = document.getElementById('xedit-bio-counter');
+
+    let valid = true;
+    const nameVal = (nameInput && nameInput.value ? nameInput.value : '').trim();
+    if (!nameVal) {
+      valid = false;
+      if (errName) {
+        errName.textContent = 'Display name is required.';
+        errName.classList.remove('hidden');
+      }
+    } else if (errName) {
+      errName.classList.add('hidden');
+    }
+
+    if (usernameInput && !checkUsernameAvailability(usernameInput.value)) {
+      valid = false;
+    }
+
+    if (bioInput && bioCounter) {
+      bioCounter.textContent = bioInput.value.length + ' / 160';
+    }
+
+    if (websiteInput) {
+      const okUrl = isValidOptionalUrl(websiteInput.value);
+      if (!okUrl) {
+        valid = false;
+        if (errWebsite) {
+          errWebsite.textContent = 'Enter a valid URL starting with https:// or http://';
+          errWebsite.classList.remove('hidden');
+        }
+      } else if (errWebsite) {
+        errWebsite.classList.add('hidden');
+      }
+    }
+
+    SOCIAL_PLATFORMS.forEach((p) => {
+      const row = socialState[p.key] || { url: '', visible: true };
+      const errEl = document.querySelector('[data-social-err="' + p.key + '"]');
+      const ok = isValidOptionalUrl(row.url);
+      if (!ok) {
+        valid = false;
+        if (errEl) errEl.classList.remove('hidden');
+      } else if (errEl) {
+        errEl.classList.add('hidden');
+      }
+    });
+
+    const isDirty = currentFormSnapshot() !== baselineSnapshot;
+    const unsavedPill = document.getElementById('xedit-unsaved-pill');
+    if (unsavedPill) unsavedPill.classList.toggle('hidden', !isDirty);
+
+    const canSave = valid && isDirty;
+    const topSave = document.getElementById('xedit-header-save-btn');
+    const botSave = document.getElementById('xedit-footer-save-btn');
+    if (topSave) topSave.disabled = !canSave;
+    if (botSave) botSave.disabled = !canSave;
+
+    return valid;
+  }
+
+  function syncPreviewPane() {
+    const name = ((document.getElementById('edit-display-name') || {}).value || 'Member').trim();
+    const uname = ((document.getElementById('edit-username') || {}).value || 'member').trim().toLowerCase();
+    const bio = ((document.getElementById('edit-bio') || {}).value || '').trim();
+    const country = ((document.getElementById('edit-country') || {}).value || '').trim();
+    const website = ((document.getElementById('edit-website') || {}).value || '').trim();
+
+    const prevCover = document.getElementById('xedit-prev-cover-img');
+    if (prevCover) {
+      if (draftCoverDataUrl) {
+        prevCover.src = draftCoverDataUrl;
+        prevCover.classList.remove('hidden');
+      } else {
+        prevCover.classList.add('hidden');
+      }
+    }
+
+    const prevAvImg = document.getElementById('xedit-prev-avatar-img');
+    const prevAvInit = document.getElementById('xedit-prev-avatar-initial');
+    if (prevAvInit) prevAvInit.textContent = (name.charAt(0) || 'V').toUpperCase();
+    if (prevAvImg) {
+      if (draftAvatarDataUrl) {
+        prevAvImg.src = draftAvatarDataUrl;
+        prevAvImg.classList.remove('hidden');
+        if (prevAvInit) prevAvInit.classList.add('hidden');
+      } else {
+        prevAvImg.classList.add('hidden');
+        if (prevAvInit) prevAvInit.classList.remove('hidden');
+      }
+    }
+
+    const prevName = document.getElementById('xedit-prev-name');
+    const prevHandle = document.getElementById('xedit-prev-handle');
+    const prevBio = document.getElementById('xedit-prev-bio');
+    if (prevName) prevName.textContent = name || 'Member';
+    if (prevHandle) prevHandle.textContent = '@' + (uname || 'member');
+    if (prevBio) prevBio.textContent = bio || 'No bio added yet.';
+
+    const metaEl = document.getElementById('xedit-prev-meta');
+    if (metaEl) {
+      const parts = [];
+      if (country) parts.push('<span>📍 ' + country + '</span>');
+      if (website) parts.push('<span>🔗 ' + website + '</span>');
+      metaEl.innerHTML = parts.join('');
+    }
+
+    const prevInt = document.getElementById('xedit-prev-interests');
+    if (prevInt) {
+      prevInt.innerHTML = selectedInterests
+        .map((i) => '<span class="xedit-chip selected">' + i + '</span>')
+        .join('');
+    }
+
+    const prevSoc = document.getElementById('xedit-prev-socials');
+    if (prevSoc) {
+      prevSoc.innerHTML = SOCIAL_PLATFORMS.filter((p) => {
+        const s = socialState[p.key];
+        return s && s.visible !== false && (s.url || '').trim();
+      })
+        .map((p) => '<span class="xedit-chip">' + p.label + '</span>')
+        .join('');
+    }
+  }
+
+  function togglePreviewMode(forceVal) {
+    previewMode = typeof forceVal === 'boolean' ? forceVal : !previewMode;
+    const formEl = document.getElementById('edit-profile-form');
+    const prevEl = document.getElementById('xedit-preview-pane');
+    const topBtn = document.getElementById('xedit-preview-toggle');
+    const botBtn = document.getElementById('xedit-footer-preview-btn');
+
+    if (previewMode) syncPreviewPane();
+    if (formEl) formEl.classList.toggle('hidden', previewMode);
+    if (prevEl) prevEl.classList.toggle('hidden', !previewMode);
+    if (topBtn) topBtn.textContent = previewMode ? 'Edit' : 'Preview';
+    if (botBtn) botBtn.textContent = previewMode ? 'Back to Editor' : 'Preview Profile';
+  }
+
+  function hydrateEditorFromCurrentProfile() {
+    const extras = getSavedProfileExtras();
+    const profName = ((document.getElementById('profile-name') || {}).textContent || 'Member').trim();
+    const profBioText = ((document.getElementById('profile-bio') || {}).textContent || '').trim();
+    const profCountryText = ((document.getElementById('profile-country') || {}).textContent || '').trim();
+    const profInterestsText = ((document.getElementById('profile-interests') || {}).textContent || '').trim();
+    const profHandleText = ((document.getElementById('profile-handle-display') || {}).textContent || '').replace(/^@/, '').trim();
+
+    const nameEl = document.getElementById('edit-display-name');
+    const userEl = document.getElementById('edit-username');
+    const bioEl = document.getElementById('edit-bio');
+    const webEl = document.getElementById('edit-website');
+    const countrySearchEl = document.getElementById('edit-country-search');
+    const countryValEl = document.getElementById('edit-country');
+
+    if (nameEl) nameEl.value = profName;
+    if (userEl) {
+      const derived = extras.username || (profHandleText && profHandleText !== 'member' ? profHandleText : profName.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+      userEl.value = derived || 'member';
+    }
+    if (bioEl) {
+      const isDefaultBio = profBioText === 'A bio is not available on this account yet.' || profBioText === 'Creating content on Xcroll.';
+      bioEl.value = isDefaultBio ? '' : profBioText;
+    }
+    if (webEl) webEl.value = extras.website || '';
+
+    const activeCountry = profCountryText && profCountryText !== 'Not set' ? profCountryText : (extras.country || '');
+    if (countrySearchEl) countrySearchEl.value = activeCountry;
+    if (countryValEl) countryValEl.value = activeCountry;
+
+    const rawInts = profInterestsText && profInterestsText !== 'Not set' ? profInterestsText : (extras.interests || '');
+    selectedInterests = rawInts
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    socialState = Object.assign({}, extras.socials || {});
+    draftCoverDataUrl = localStorage.getItem('xcroll_profile_banner_dataurl') || '';
+    draftAvatarDataUrl = localStorage.getItem('xcroll_profile_avatar_dataurl') || '';
+
+    renderSocialRows();
+    renderInterestUI('');
+    refreshMediaPreviews();
+    togglePreviewMode(false);
+    baselineSnapshot = currentFormSnapshot();
+    validateFormAndDirtyState();
+  }
+
+  function openFullScreenEditProfile() {
+    const modal = getEditor();
+    if (!modal) return;
+    hydrateEditorFromCurrentProfile();
+    modal.classList.remove('hidden');
+    document.body.classList.add('xedit-scroll-locked');
+    requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+    });
+  }
+
+  function closeFullScreenEditProfile(forceDiscard) {
+    const modal = getEditor();
+    if (!modal) return;
+    const isDirty = currentFormSnapshot() !== baselineSnapshot;
+    if (!forceDiscard && isDirty) {
+      const ok = window.confirm('You have unsaved profile changes. Discard changes?');
+      if (!ok) return;
+    }
+    modal.classList.remove('is-open');
+    document.body.classList.remove('xedit-scroll-locked');
+    setTimeout(() => {
+      if (!modal.classList.contains('is-open')) modal.classList.add('hidden');
+    }, 240);
+  }
+
+  // DEDICATED IMAGE CROPPER
+  function drawCropCanvas() {
+    const canvas = document.getElementById('xedit-crop-canvas');
+    if (!canvas || !cropImg) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(300, Math.round(rect.width * 2));
+    canvas.height = Math.max(240, Math.round(rect.height * 2));
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const baseScale = Math.max(canvas.width / cropImg.width, canvas.height / cropImg.height) * 0.85;
+    const scale = baseScale * cropZoom;
+    const drawW = cropImg.width * scale;
+    const drawH = cropImg.height * scale;
+    const x = (canvas.width - drawW) / 2 + cropOffsetX * 2;
+    const y = (canvas.height - drawH) / 2 + cropOffsetY * 2;
+    ctx.drawImage(cropImg, x, y, drawW, drawH);
+  }
+
+  function openCropperWithDataUrl(target, dataUrl) {
+    if (!dataUrl) return;
+    const img = new Image();
+    img.onload = () => {
+      cropTarget = target;
+      cropImg = img;
+      cropZoom = 1;
+      cropOffsetX = 0;
+      cropOffsetY = 0;
+
+      const overlay = document.getElementById('xedit-cropper-overlay');
+      const title = document.getElementById('xedit-crop-title');
+      const frame = document.getElementById('xedit-crop-frame');
+      const zoomSlider = document.getElementById('xedit-crop-zoom');
+      const zoomVal = document.getElementById('xedit-crop-zoom-val');
+
+      if (title) title.textContent = target === 'cover' ? 'Crop Cover Photo' : 'Crop Profile Picture';
+      if (frame) {
+        frame.classList.toggle('banner', target === 'cover');
+        frame.classList.toggle('circle', target !== 'cover');
+      }
+      if (zoomSlider) zoomSlider.value = '1';
+      if (zoomVal) zoomVal.textContent = '1.0x';
+      if (overlay) overlay.classList.remove('hidden');
+      requestAnimationFrame(drawCropCanvas);
+    };
+    img.src = dataUrl;
+  }
+
+  function applyCroppedResult() {
+    const canvas = document.getElementById('xedit-crop-canvas');
+    const frame = document.getElementById('xedit-crop-frame');
+    if (!canvas || !frame || !cropImg) return;
+
+    const cRect = canvas.getBoundingClientRect();
+    const fRect = frame.getBoundingClientRect();
+    const sx = ((fRect.left - cRect.left) / cRect.width) * canvas.width;
+    const sy = ((fRect.top - cRect.top) / cRect.height) * canvas.height;
+    const sw = (fRect.width / cRect.width) * canvas.width;
+    const sh = (fRect.height / cRect.height) * canvas.height;
+
+    const out = document.createElement('canvas');
+    if (cropTarget === 'cover') {
+      out.width = 1200;
+      out.height = 400;
+    } else {
+      out.width = 512;
+      out.height = 512;
+    }
+    const octx = out.getContext('2d');
+    octx.drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+    const optimized = out.toDataURL('image/jpeg', 0.86);
+
+    if (cropTarget === 'cover') {
+      draftCoverDataUrl = optimized;
+    } else {
+      draftAvatarDataUrl = optimized;
+    }
+
+    const overlay = document.getElementById('xedit-cropper-overlay');
+    if (overlay) overlay.classList.add('hidden');
+    refreshMediaPreviews();
+    validateFormAndDirtyState();
+  }
+
+  function handleFileChosen(target, file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        openCropperWithDataUrl(target, reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveEditedProfile() {
+    if (!validateFormAndDirtyState()) return;
+
+    const topSave = document.getElementById('xedit-header-save-btn');
+    const botSave = document.getElementById('xedit-footer-save-btn');
+    if (topSave) {
+      topSave.disabled = true;
+      topSave.textContent = 'Saving...';
+    }
+    if (botSave) {
+      botSave.disabled = true;
+      botSave.textContent = 'Saving Changes...';
+    }
+
+    const name = document.getElementById('edit-display-name').value.trim();
+    const username = document.getElementById('edit-username').value.trim().toLowerCase();
+    const bio = document.getElementById('edit-bio').value.trim();
+    const website = document.getElementById('edit-website').value.trim();
+    const country = document.getElementById('edit-country').value.trim();
+    const interestsStr = selectedInterests.join(', ');
+
+    try {
+      if (draftCoverDataUrl) {
+        localStorage.setItem('xcroll_profile_banner_dataurl', draftCoverDataUrl);
+      } else {
+        localStorage.removeItem('xcroll_profile_banner_dataurl');
+      }
+
+      if (draftAvatarDataUrl) {
+        localStorage.setItem('xcroll_profile_avatar_dataurl', draftAvatarDataUrl);
+      } else {
+        localStorage.removeItem('xcroll_profile_avatar_dataurl');
+      }
+
+      localStorage.setItem(
+        'xcroll_profile_extras_v1',
+        JSON.stringify({
+          username,
+          website,
+          country,
+          interests: interestsStr,
+          socials: socialState,
+        })
+      );
+
+      // Update live profile DOM immediately
+      const profName = document.getElementById('profile-name');
+      const profHandle = document.getElementById('profile-handle-display');
+      const profBio = document.getElementById('profile-bio');
+      const profCountry = document.getElementById('profile-country');
+      const profInterests = document.getElementById('profile-interests');
+      if (profName) profName.textContent = name;
+      if (profHandle) profHandle.textContent = '@' + username;
+      if (profBio) profBio.textContent = bio || 'A bio is not available on this account yet.';
+      if (profCountry) profCountry.textContent = country || 'Not set';
+      if (profInterests) profInterests.textContent = interestsStr || 'Not set';
+
+      // Call existing backend profile update endpoint if configured on app
+      if (typeof window.saveProfileToBackend === 'function') {
+        await window.saveProfileToBackend({
+          displayName: name,
+          username,
+          bio,
+          website,
+          country,
+          interests: selectedInterests,
+          socials: socialState,
+          avatarUrl: draftAvatarDataUrl,
+          coverUrl: draftCoverDataUrl,
+        });
+      }
+
+      baselineSnapshot = currentFormSnapshot();
+      const toast = document.getElementById('toast');
+      if (toast) {
+        toast.textContent = 'Profile updated successfully.';
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+      closeFullScreenEditProfile(true);
+    } finally {
+      if (topSave) topSave.textContent = 'Save';
+      if (botSave) botSave.textContent = 'Save Changes';
+      validateFormAndDirtyState();
+    }
+  }
+
+  // Event delegation
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest('#edit-profile-btn') || e.target.closest('#glance-edit-link')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openFullScreenEditProfile();
+        return;
+      }
+
+      if (e.target.closest('#close-edit-modal')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeFullScreenEditProfile(false);
+        return;
+      }
+
+      if (e.target.closest('#xedit-preview-toggle') || e.target.closest('#xedit-footer-preview-btn') || e.target.closest('#xedit-exit-preview-btn')) {
+        togglePreviewMode();
+        return;
+      }
+
+      if (e.target.closest('#xedit-header-save-btn')) {
+        saveEditedProfile();
+        return;
+      }
+
+      if (e.target.closest('#xedit-cover-upload-btn')) {
+        const inp = document.getElementById('xedit-cover-file');
+        if (inp) inp.click();
+        return;
+      }
+      if (e.target.closest('#xedit-cover-crop-btn')) {
+        openCropperWithDataUrl('cover', draftCoverDataUrl);
+        return;
+      }
+      if (e.target.closest('#xedit-cover-remove-btn')) {
+        draftCoverDataUrl = '';
+        refreshMediaPreviews();
+        validateFormAndDirtyState();
+        return;
+      }
+
+      if (e.target.closest('#xedit-avatar-upload-btn')) {
+        const inp = document.getElementById('xedit-avatar-file');
+        if (inp) inp.click();
+        return;
+      }
+      if (e.target.closest('#xedit-avatar-crop-btn')) {
+        openCropperWithDataUrl('avatar', draftAvatarDataUrl);
+        return;
+      }
+      if (e.target.closest('#xedit-avatar-remove-btn')) {
+        draftAvatarDataUrl = '';
+        refreshMediaPreviews();
+        validateFormAndDirtyState();
+        return;
+      }
+
+      if (e.target.closest('#xedit-crop-cancel')) {
+        const overlay = document.getElementById('xedit-cropper-overlay');
+        if (overlay) overlay.classList.add('hidden');
+        return;
+      }
+      if (e.target.closest('#xedit-crop-apply')) {
+        applyCroppedResult();
+        return;
+      }
+
+      const pickCountry = e.target.closest('[data-pick-country]');
+      if (pickCountry) {
+        const c = pickCountry.dataset.pickCountry;
+        const cs = document.getElementById('edit-country-search');
+        const cv = document.getElementById('edit-country');
+        const dd = document.getElementById('xedit-country-dropdown');
+        if (cs) cs.value = c;
+        if (cv) cv.value = c;
+        if (dd) dd.classList.add('hidden');
+        validateFormAndDirtyState();
+        return;
+      }
+
+      const addInt = e.target.closest('[data-add-interest]');
+      if (addInt) {
+        const val = addInt.dataset.addInterest;
+        if (val && !selectedInterests.includes(val)) {
+          selectedInterests.push(val);
+          const filter = (document.getElementById('xedit-interest-search') || {}).value || '';
+          renderInterestUI(filter);
+          validateFormAndDirtyState();
+        }
+        return;
+      }
+
+      const remInt = e.target.closest('[data-remove-interest]');
+      if (remInt) {
+        const val = remInt.dataset.removeInterest;
+        selectedInterests = selectedInterests.filter((i) => i !== val);
+        const filter = (document.getElementById('xedit-interest-search') || {}).value || '';
+        renderInterestUI(filter);
+        validateFormAndDirtyState();
+        return;
+      }
+
+      if (!e.target.closest('.xedit-country-box')) {
+        const dd = document.getElementById('xedit-country-dropdown');
+        if (dd) dd.classList.add('hidden');
+      }
+    },
+    true
+  );
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'xedit-crop-zoom') {
+      cropZoom = parseFloat(e.target.value) || 1;
+      const zv = document.getElementById('xedit-crop-zoom-val');
+      if (zv) zv.textContent = cropZoom.toFixed(1) + 'x';
+      drawCropCanvas();
+      return;
+    }
+
+    if (e.target.id === 'edit-country-search') {
+      const cv = document.getElementById('edit-country');
+      if (cv) cv.value = e.target.value.trim();
+      renderCountryDropdown(e.target.value);
+      validateFormAndDirtyState();
+      return;
+    }
+
+    if (e.target.id === 'xedit-interest-search') {
+      renderInterestUI(e.target.value);
+      return;
+    }
+
+    if (e.target.dataset && e.target.dataset.socialUrl) {
+      const k = e.target.dataset.socialUrl;
+      socialState[k] = Object.assign({ visible: true }, socialState[k], { url: e.target.value });
+      validateFormAndDirtyState();
+      return;
+    }
+
+    if (e.target.closest('#edit-profile-form')) {
+      refreshMediaPreviews();
+      validateFormAndDirtyState();
+    }
+  });
+
+  document.addEventListener('focusin', (e) => {
+    if (e.target.id === 'edit-country-search') {
+      renderCountryDropdown(e.target.value);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'xedit-cover-file' && e.target.files && e.target.files[0]) {
+      handleFileChosen('cover', e.target.files[0]);
+      e.target.value = '';
+      return;
+    }
+    if (e.target.id === 'xedit-avatar-file' && e.target.files && e.target.files[0]) {
+      handleFileChosen('avatar', e.target.files[0]);
+      e.target.value = '';
+      return;
+    }
+    if (e.target.dataset && e.target.dataset.socialVis) {
+      const k = e.target.dataset.socialVis;
+      socialState[k] = Object.assign({ url: '' }, socialState[k], { visible: e.target.checked });
+      validateFormAndDirtyState();
+    }
+  });
+
+  document.addEventListener(
+    'submit',
+    (e) => {
+      if (e.target.id === 'edit-profile-form') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        saveEditedProfile();
+      }
+    },
+    true
+  );
+
+  // Pointer drag inside cropper viewport
+  document.addEventListener('pointerdown', (e) => {
+    const vp = e.target.closest('#xedit-crop-viewport');
+    if (!vp) return;
+    cropDragging = true;
+    cropStartX = e.clientX - cropOffsetX;
+    cropStartY = e.clientY - cropOffsetY;
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!cropDragging) return;
+    cropOffsetX = e.clientX - cropStartX;
+    cropOffsetY = e.clientY - cropStartY;
+    drawCropCanvas();
+  });
+
+  document.addEventListener('pointerup', () => {
+    cropDragging = false;
+  });
+})();

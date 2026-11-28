@@ -323,57 +323,193 @@
     </main>
 
         <!-- EDIT PROFILE APP SHEET -->
-    <div id="edit-profile-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Edit Profile">
-      <div class="card modal-card app-sheet-card">
-        <div class="app-sheet-handle" aria-hidden="true"></div>
-        <div class="modal-header app-sheet-header">
-          <div>
-            <h3>Edit Profile</h3>
-            <p class="muted-sm">Customize your banner, avatar, and details</p>
+        <!-- FULL-SCREEN EDIT PROFILE EXPERIENCE (100dvh) -->
+    <div id="edit-profile-modal" class="xedit-fullscreen hidden" role="dialog" aria-modal="true" aria-label="Edit Profile">
+      <!-- STICKY TOP HEADER -->
+      <header class="xedit-header">
+        <div class="xedit-header-left">
+          <button type="button" id="close-edit-modal" class="xedit-back-btn" aria-label="Back to profile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <div class="xedit-title-group">
+            <div class="xedit-title-row">
+              <h2>Edit Profile</h2>
+              <span id="xedit-unsaved-pill" class="xedit-unsaved-pill hidden">Unsaved</span>
+            </div>
+            <p>Make your Xcroll identity yours.</p>
           </div>
-          <button type="button" id="close-edit-modal" class="btn-ghost-sm" aria-label="Close">✕</button>
         </div>
 
-        <form id="edit-profile-form" class="app-sheet-form">
-          <div class="sheet-media-preview">
-            <div class="sheet-banner-preview" id="sheet-banner-preview">
-              <img id="sheet-banner-img" class="hidden" alt="Banner preview" />
-              <button type="button" id="sheet-banner-btn" class="sheet-pill-action">Change Banner</button>
-            </div>
-            <div class="sheet-avatar-preview-row">
-              <div class="sheet-avatar-box">
-                <div id="sheet-avatar-letter" class="avatar-circle lg">V</div>
-                <img id="sheet-avatar-img" class="hidden" alt="Avatar preview" />
-              </div>
-              <button type="button" id="sheet-avatar-btn" class="btn-outline-pill">Change Avatar</button>
-            </div>
-          </div>
+        <div class="xedit-header-actions">
+          <button type="button" id="xedit-preview-toggle" class="xedit-ghost-pill">Preview</button>
+          <button type="button" id="xedit-header-save-btn" class="xedit-save-pill" disabled>Save</button>
+        </div>
+      </header>
 
-          <div class="sheet-field-group">
-            <div class="field-group">
-              <label for="edit-name">Display Name</label>
-              <input id="edit-name" type="text" required />
-            </div>
-            <div class="field-group">
-              <label for="edit-bio">Bio</label>
-              <textarea id="edit-bio" rows="3" placeholder="Share a short intro about who you are..."></textarea>
-            </div>
-            <div class="sheet-two-col">
-              <div class="field-group">
-                <label for="edit-country">Country</label>
-                <input id="edit-country" type="text" placeholder="e.g. Ghana" />
-              </div>
-              <div class="field-group">
-                <label for="edit-interests">Interests</label>
-                <input id="edit-interests" type="text" placeholder="Design, Music, Travel" />
+      <!-- SCROLLABLE EDITOR BODY -->
+      <div id="xedit-scroll-body" class="xedit-scroll-body">
+        <form id="edit-profile-form" class="xedit-form-container" novalidate>
+          <!-- COVER PHOTO & PROFILE PICTURE SECTION -->
+          <section class="xedit-card xedit-media-card" aria-label="Cover photo and profile picture">
+            <div class="xedit-cover-stage" id="xedit-cover-stage">
+              <img id="xedit-cover-preview" class="xedit-cover-preview hidden" alt="Cover photo preview" />
+              <div class="xedit-cover-overlay">
+                <input id="xedit-cover-file" type="file" accept="image/*" class="hidden" />
+                <button type="button" id="xedit-cover-upload-btn" class="xedit-media-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <span>Upload Cover</span>
+                </button>
+                <button type="button" id="xedit-cover-crop-btn" class="xedit-media-chip hidden">Crop</button>
+                <button type="button" id="xedit-cover-remove-btn" class="xedit-media-chip danger hidden">Remove</button>
               </div>
             </div>
-          </div>
 
-          <div class="app-sheet-footer">
-            <button type="submit" class="btn-primary full-width">Save Profile</button>
-          </div>
+            <div class="xedit-avatar-stage">
+              <div class="xedit-avatar-ring">
+                <div id="xedit-avatar-fallback" class="xedit-avatar-fallback">V</div>
+                <img id="xedit-avatar-preview" class="xedit-avatar-preview hidden" alt="Profile picture preview" />
+              </div>
+              <div class="xedit-avatar-controls">
+                <input id="xedit-avatar-file" type="file" accept="image/*" class="hidden" />
+                <button type="button" id="xedit-avatar-upload-btn" class="xedit-outline-btn">Change Photo</button>
+                <button type="button" id="xedit-avatar-crop-btn" class="xedit-outline-btn hidden">Crop &amp; Zoom</button>
+                <button type="button" id="xedit-avatar-remove-btn" class="xedit-outline-btn danger hidden">Remove</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- PERSONAL INFORMATION -->
+          <section class="xedit-card" aria-label="Personal information">
+            <div class="xedit-section-head">
+              <h3>Personal Information</h3>
+              <span class="xedit-section-note">Public identity details</span>
+            </div>
+
+            <div class="xedit-field">
+              <label for="edit-display-name">Display Name</label>
+              <input id="edit-display-name" name="displayName" type="text" maxlength="50" placeholder="Your name on Xcroll" required />
+              <small id="xedit-err-name" class="xedit-error hidden"></small>
+            </div>
+
+            <div class="xedit-field">
+              <label for="edit-username">Username</label>
+              <div class="xedit-prefix-input">
+                <span>@</span>
+                <input id="edit-username" name="username" type="text" maxlength="30" placeholder="username" autocomplete="off" spellcheck="false" />
+              </div>
+              <small id="xedit-username-status" class="xedit-hint">Letters, numbers, and underscores only.</small>
+            </div>
+
+            <div class="xedit-field">
+              <div class="xedit-label-row">
+                <label for="edit-bio">Bio</label>
+                <span id="xedit-bio-counter" class="xedit-counter">0 / 160</span>
+              </div>
+              <textarea id="edit-bio" name="bio" rows="3" maxlength="160" placeholder="Share a short intro about who you are..."></textarea>
+              <small id="xedit-err-bio" class="xedit-error hidden"></small>
+            </div>
+
+            <div class="xedit-field">
+              <label for="edit-website">Website URL <span class="xedit-opt">(optional)</span></label>
+              <input id="edit-website" name="website" type="url" placeholder="https://yourwebsite.com" />
+              <small id="xedit-err-website" class="xedit-error hidden"></small>
+            </div>
+          </section>
+
+          <!-- LOCATION & INTERESTS -->
+          <section class="xedit-card" aria-label="Location and interests">
+            <div class="xedit-section-head">
+              <h3>Location &amp; Interests</h3>
+              <span class="xedit-section-note">Personalize discovery</span>
+            </div>
+
+            <div class="xedit-field">
+              <label for="edit-country-search">Country</label>
+              <div class="xedit-country-box">
+                <input id="edit-country-search" type="text" placeholder="Search country..." autocomplete="off" />
+                <input id="edit-country" name="country" type="hidden" />
+                <div id="xedit-country-dropdown" class="xedit-country-dropdown hidden" role="listbox"></div>
+              </div>
+            </div>
+
+            <div class="xedit-field">
+              <div class="xedit-label-row">
+                <label for="xedit-interest-search">Interests</label>
+                <span id="xedit-interest-count" class="xedit-counter">0 selected</span>
+              </div>
+              <div id="xedit-selected-interests" class="xedit-selected-chips"></div>
+              <input id="xedit-interest-search" type="text" placeholder="Filter interests..." autocomplete="off" />
+              <div id="xedit-interest-pool" class="xedit-interest-pool"></div>
+              <input id="edit-interests" name="interests" type="hidden" />
+            </div>
+          </section>
+
+          <!-- SOCIAL LINKS & VISIBILITY -->
+          <section class="xedit-card" aria-label="Social links">
+            <div class="xedit-section-head">
+              <h3>Social Links</h3>
+              <span class="xedit-section-note">Choose which links appear publicly</span>
+            </div>
+
+            <div id="xedit-social-rows" class="xedit-social-list"></div>
+          </section>
         </form>
+
+        <!-- LIVE PROFILE PREVIEW PANEL -->
+        <div id="xedit-preview-pane" class="xedit-preview-pane hidden">
+          <div class="xedit-preview-banner-note">
+            <span>Public Profile Preview — How other Xcroll users see you</span>
+            <button type="button" id="xedit-exit-preview-btn" class="xedit-ghost-pill">Back to Editor</button>
+          </div>
+          <div class="xedit-preview-card">
+            <div class="xedit-prev-cover">
+              <img id="xedit-prev-cover-img" class="hidden" alt="Preview cover" />
+            </div>
+            <div class="xedit-prev-body">
+              <div class="xedit-prev-avatar">
+                <span id="xedit-prev-avatar-initial">V</span>
+                <img id="xedit-prev-avatar-img" class="hidden" alt="Preview avatar" />
+              </div>
+              <h3 id="xedit-prev-name">Member</h3>
+              <p id="xedit-prev-handle" class="xedit-prev-handle">@member</p>
+              <p id="xedit-prev-bio" class="xedit-prev-bio">Creating content on Xcroll.</p>
+              <div id="xedit-prev-meta" class="xedit-prev-meta"></div>
+              <div id="xedit-prev-interests" class="xedit-selected-chips" style="margin-top:10px;"></div>
+              <div id="xedit-prev-socials" class="xedit-prev-socials"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FIXED BOTTOM SAVE BAR -->
+      <footer class="xedit-footer">
+        <button type="button" id="xedit-footer-preview-btn" class="xedit-footer-secondary">Preview Profile</button>
+        <button type="submit" form="edit-profile-form" id="xedit-footer-save-btn" class="xedit-footer-primary" disabled>
+          Save Changes
+        </button>
+      </footer>
+
+      <!-- DEDICATED IMAGE CROPPER OVERLAY -->
+      <div id="xedit-cropper-overlay" class="xedit-cropper-overlay hidden" role="dialog" aria-modal="true" aria-label="Crop image">
+        <div class="xedit-cropper-header">
+          <button type="button" id="xedit-crop-cancel" class="xedit-ghost-pill">Cancel</button>
+          <strong id="xedit-crop-title">Crop Image</strong>
+          <button type="button" id="xedit-crop-apply" class="xedit-save-pill">Apply</button>
+        </div>
+
+        <div class="xedit-cropper-stage">
+          <div id="xedit-crop-viewport" class="xedit-crop-viewport">
+            <canvas id="xedit-crop-canvas"></canvas>
+            <div id="xedit-crop-frame" class="xedit-crop-frame"></div>
+          </div>
+          <p class="xedit-crop-hint">Drag to reposition • Pinch or use slider to zoom</p>
+        </div>
+
+        <div class="xedit-cropper-controls">
+          <span class="xedit-zoom-label">Zoom</span>
+          <input id="xedit-crop-zoom" type="range" min="1" max="3" step="0.02" value="1" />
+          <span id="xedit-crop-zoom-val" class="xedit-zoom-val">1.0x</span>
+        </div>
       </div>
     </div>
 
