@@ -102,16 +102,6 @@
       <div class="xcroll-top-bar">
         <button type="button" id="top-profile-trigger" class="top-avatar-circle" aria-label="Open Profile">V</button>
       </div>
-      <div class="top-stories-wrap">
-        <div id="round-stories-strip" class="round-stories-strip" aria-label="Discover Creators"></div>
-        <div id="story-preview-card" class="card story-preview-card hidden">
-          <div class="story-preview-top">
-            <div class="story-preview-user">
-              <div id="story-preview-avatar" class="avatar-circle">A</div>
-              <div>
-                <strong id="story-preview-name">Creator</strong>
-                <div id="story-preview-meta" class="muted-sm">@handle · Country</div>
-              </div>
       </div>
       <section id="tab-feed" class="tab-view active">
         <header class="page-header">
@@ -155,6 +145,7 @@
       </section>
 
       <section id="tab-people" class="tab-view">
+        <div id="round-stories-strip" class="round-stories-strip" aria-label="Creator Stories"></div>
         <header class="page-header">
           <div>
             <span class="eyebrow">GLOBAL COMMUNITY</span>
@@ -501,5 +492,32 @@
   <script src="./config.js"></script>
   <script src="./thebase-client.js"></script>
   <script src="./app.js"></script>
-</body>
+
+    <div id="wa-status-viewer" class="wa-status-backdrop hidden" role="dialog" aria-modal="true" aria-label="Creator Status">
+      <div class="wa-status-card">
+        <div class="wa-status-progress-row">
+          <span class="wa-status-progress-bar"><span id="wa-status-progress-fill"></span></span>
+        </div>
+        <div class="wa-status-head">
+          <div class="wa-status-author">
+            <div id="wa-status-avatar" class="avatar-circle sm">A</div>
+            <div>
+              <strong id="wa-status-name">Creator</strong>
+              <div id="wa-status-time" class="muted-sm">Just now</div>
+            </div>
+          </div>
+          <div class="wa-status-head-actions">
+            <button type="button" id="wa-status-next" class="btn-outline-pill">Next →</button>
+            <button type="button" id="wa-status-close" class="btn-ghost-sm">✕</button>
+          </div>
+        </div>
+        <div id="wa-status-media-box" class="wa-status-media-box"></div>
+        <p id="wa-status-caption" class="wa-status-caption"></p>
+        <div class="wa-status-footer">
+          <button type="button" id="wa-status-follow" class="btn-outline-pill">+ Follow</button>
+          <button type="button" id="wa-status-reply" class="btn-primary compact">Reply in Chat</button>
+        </div>
+      </div>
+    </div>
+  </body>
 </html>
