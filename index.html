@@ -405,225 +405,149 @@
       </div>
     </div>
 
-        <!-- FACEBOOK-STYLE PROFILE MENU SHEET -->
-    <div id="xcroll-menu-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Account Menu">
-      <div class="card modal-card app-sheet-card xcroll-menu-card">
-        <div class="app-sheet-handle" aria-hidden="true"></div>
-        <div class="menu-top-bar">
-          <div class="menu-title-group">
-            <button type="button" id="close-menu-modal" class="menu-back-btn" aria-label="Back">←</button>
-            <h3>Menu</h3>
+            <!-- PREMIUM SLIDE-UP NAVIGATION MENU -->
+    <div id="xcroll-menu-modal" class="modal-backdrop xmenu-backdrop hidden" role="dialog" aria-modal="true" aria-label="Your space menu">
+      <div id="xmenu-sheet" class="xmenu-sheet">
+        <div id="xmenu-drag-zone" class="xmenu-drag-zone">
+          <div class="xmenu-handle" aria-hidden="true"></div>
+          <div class="xmenu-header">
+            <div>
+              <h3 class="xmenu-title">Your space.</h3>
+              <p class="xmenu-subtitle">Everything Xcroll, in one place.</p>
+            </div>
+            <div class="xmenu-header-actions">
+              <button type="button" id="menu-settings-quick" class="xmenu-icon-circle" aria-label="Settings and Privacy" title="Settings & Privacy">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+              <button type="button" id="close-menu-modal" class="xmenu-icon-circle" aria-label="Close menu" title="Close">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
           </div>
-          <button type="button" id="menu-settings-quick" class="menu-icon-btn" aria-label="Settings" title="Settings">⚙</button>
         </div>
 
-        <!-- Active Profile & Switch Account Card -->
-        <div class="menu-account-card">
-          <div class="menu-account-row" id="menu-view-profile-row">
-            <div class="menu-account-left">
-              <div id="menu-avatar-display" class="avatar-circle sm">V</div>
-              <div>
-                <strong id="menu-profile-name">Member</strong>
-                <div class="muted-sm">View your profile</div>
+        <div class="xmenu-scroll-body">
+          <!-- IDENTITY & COLLAPSIBLE ACCOUNT SWITCHER -->
+          <div class="xmenu-identity-shell">
+            <div class="xmenu-identity-main">
+              <button type="button" id="menu-view-profile-row" class="xmenu-identity-btn">
+                <div id="menu-avatar-display" class="xmenu-avatar">V</div>
+                <div class="xmenu-identity-text">
+                  <strong id="menu-profile-name">Member</strong>
+                  <span id="menu-profile-handle" class="xmenu-handle">@member</span>
+                </div>
+              </button>
+              <button type="button" id="xmenu-switcher-toggle" class="xmenu-switcher-btn" aria-expanded="false" aria-controls="xmenu-switcher-drawer" aria-label="Switch account" title="Switch account">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+              </button>
+            </div>
+
+            <div id="xmenu-switcher-drawer" class="xmenu-switcher-drawer hidden">
+              <div id="xmenu-saved-accounts-list" class="xmenu-saved-accounts"></div>
+              <button type="button" id="menu-switch-account-btn" class="xmenu-add-account-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                <span>Sign in with another account</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CREATOR TOOLS SECTION -->
+          <div class="xmenu-section">
+            <div class="xmenu-section-label">CREATOR TOOLS</div>
+            <div class="xmenu-list-group">
+              <button type="button" class="xmenu-row-item menu-tile" data-menu-action="studio">
+                <span class="xmenu-badge-icon accent">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </span>
+                <span class="xmenu-row-copy">
+                  <strong>Creator Studio</strong>
+                  <small>Performance, content and insights</small>
+                </span>
+                <svg class="xmenu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+
+              <button type="button" class="xmenu-row-item menu-tile" data-menu-action="earnings">
+                <span class="xmenu-badge-icon accent">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </span>
+                <span class="xmenu-row-copy">
+                  <strong>Earnings &amp; Payments</strong>
+                  <small>Balances, withdrawals and transaction history</small>
+                </span>
+                <svg class="xmenu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- YOUR XCROLL (2-COLUMN GRID) -->
+          <div class="xmenu-section">
+            <div class="xmenu-section-label">YOUR XCROLL</div>
+            <div class="xmenu-grid-2">
+              <button type="button" class="xmenu-grid-item menu-tile" data-menu-action="messages">
+                <span class="xmenu-badge-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <strong>Messages</strong>
+                <small>Direct chats</small>
+              </button>
+
+              <button type="button" class="xmenu-grid-item menu-tile" data-menu-action="community">
+                <span class="xmenu-badge-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <strong>Community</strong>
+                <small>Discover creators</small>
+              </button>
+
+              <button type="button" class="xmenu-grid-item menu-tile" data-menu-action="saved">
+                <span class="xmenu-badge-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                </span>
+                <strong>Saved Posts</strong>
+                <small>Bookmarked items</small>
+              </button>
+
+              <button type="button" class="xmenu-grid-item menu-tile" data-menu-action="settings">
+                <span class="xmenu-badge-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <strong>Settings &amp; Privacy</strong>
+                <small>Account controls</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- SUPPORT (COMPACT SECTION) -->
+          <div class="xmenu-section">
+            <div class="xmenu-section-label">SUPPORT</div>
+            <div class="xmenu-support-row">
+              <button type="button" class="xmenu-support-pill menu-tile" data-menu-action="help">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>Help &amp; Support</span>
+              </button>
+              <button type="button" class="xmenu-support-pill menu-tile" data-menu-action="guidelines">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Community Guidelines</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SUBTLE DESTRUCTIVE LOGOUT WITH INLINE CONFIRMATION -->
+          <div class="xmenu-logout-wrap">
+            <button type="button" id="xmenu-logout-trigger" class="xmenu-logout-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Log out</span>
+            </button>
+
+            <div id="xmenu-logout-confirm" class="xmenu-logout-confirm hidden">
+              <span class="xmenu-confirm-text">Sign out of your Xcroll account?</span>
+              <div class="xmenu-confirm-actions">
+                <button type="button" id="xmenu-logout-cancel" class="xmenu-confirm-cancel">Cancel</button>
+                <button type="button" id="logout-btn" class="xmenu-confirm-yes">Yes, log out</button>
               </div>
             </div>
-            <span class="menu-chevron">›</span>
-          </div>
-
-          <div class="menu-divider"></div>
-
-          <button type="button" id="menu-switch-account-btn" class="menu-switch-row">
-            <div class="menu-account-left">
-              <div class="menu-switch-badge">⇄</div>
-              <div>
-                <strong>Switch account</strong>
-                <div class="muted-sm">Sign in with another Xcroll account</div>
-              </div>
-            </div>
-            <span class="menu-chevron">⌄</span>
-          </button>
-        </div>
-
-        <!-- 2-Column Shortcut Grid -->
-        <div class="menu-shortcuts-grid">
-          <button type="button" class="menu-tile" data-menu-action="profile">
-            <span class="menu-tile-icon">👤</span>
-            <strong>Profile</strong>
-            <span class="muted-sm">Your creator page</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="studio">
-            <span class="menu-tile-icon">📊</span>
-            <strong>Creator Studio</strong>
-            <span class="muted-sm">Earnings, posts &amp; reels</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="earnings">
-            <span class="menu-tile-icon">💳</span>
-            <strong>Earnings &amp; Payments</strong>
-            <span class="muted-sm">Payouts &amp; history</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="messages">
-            <span class="menu-tile-icon">💬</span>
-            <strong>Messages</strong>
-            <span class="muted-sm">Direct conversations</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="community">
-            <span class="menu-tile-icon">👥</span>
-            <strong>Community</strong>
-            <span class="muted-sm">Creators &amp; people</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="saved">
-            <span class="menu-tile-icon">🔖</span>
-            <strong>Saved Posts</strong>
-            <span class="muted-sm">Bookmarked items</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="settings">
-            <span class="menu-tile-icon">⚙️</span>
-            <strong>Settings &amp; Privacy</strong>
-            <span class="muted-sm">Account &amp; visibility</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="help">
-            <span class="menu-tile-icon">❓</span>
-            <strong>Help &amp; Support</strong>
-            <span class="muted-sm">Creator guidelines</span>
-          </button>
-        </div>
-
-        <!-- Clean Sign Out Action at Bottom of Menu -->
-        <button type="button" id="logout-btn" class="menu-signout-btn">
-          Log out
-        </button>
-      </div>
-    </div>
-
-    <!-- CREATOR DASHBOARD MODAL -->
-    <div id="creator-dashboard-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Creator Dashboard">
-      <div class="card modal-card app-sheet-card">
-        <div class="app-sheet-handle" aria-hidden="true"></div>
-        <div class="modal-header app-sheet-header">
-          <div>
-            <h3>Creator Dashboard</h3>
-            <p class="muted-sm">Overview of your Xcroll audience & posts</p>
-          </div>
-          <button type="button" id="close-dashboard-modal" class="btn-ghost-sm" aria-label="Close">✕</button>
-        </div>
-
-        <div class="dashboard-metrics-grid">
-          <div class="dash-metric-tile">
-            <span class="eyebrow">FOLLOWERS</span>
-            <strong id="dash-followers">0</strong>
-            <span class="muted-sm">Active audience</span>
-          </div>
-          <div class="dash-metric-tile">
-            <span class="eyebrow">POSTS</span>
-            <strong id="dash-posts">0</strong>
-            <span class="muted-sm">Published items</span>
-          </div>
-          <div class="dash-metric-tile">
-            <span class="eyebrow">PROFILE REACH</span>
-            <strong id="dash-reach">128</strong>
-            <span class="muted-sm">+14% this week</span>
-          </div>
-          <div class="dash-metric-tile">
-            <span class="eyebrow">ENGAGEMENT</span>
-            <strong id="dash-engagement">9.4%</strong>
-            <span class="muted-sm">Likes & replies</span>
           </div>
         </div>
-
-        <div class="dash-tip-box">
-          <strong>Creator Tip</strong>
-          <p class="muted-sm">Post consistently with #hashtags and reply to messages to boost your visibility across Explore.</p>
-        </div>
-
-        <button type="button" id="dash-create-post-btn" class="btn-primary full-width">Create New Post</button>
-      </div>
-    </div>
-
-        <!-- FACEBOOK-STYLE PROFILE MENU SHEET -->
-    <div id="xcroll-menu-modal" class="modal-backdrop app-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Account Menu">
-      <div class="card modal-card app-sheet-card xcroll-menu-card">
-        <div class="app-sheet-handle" aria-hidden="true"></div>
-        <div class="menu-top-bar">
-          <div class="menu-title-group">
-            <button type="button" id="close-menu-modal" class="menu-back-btn" aria-label="Back">←</button>
-            <h3>Menu</h3>
-          </div>
-          <button type="button" id="menu-settings-quick" class="menu-icon-btn" aria-label="Settings & Privacy" title="Settings & Privacy">⚙</button>
-        </div>
-
-        <div class="menu-account-card">
-          <div class="menu-account-row" id="menu-view-profile-row">
-            <div class="menu-account-left">
-              <div id="menu-avatar-display" class="avatar-circle sm">V</div>
-              <div>
-                <strong id="menu-profile-name">Member</strong>
-                <div class="muted-sm">Profile</div>
-              </div>
-            </div>
-            <span class="menu-chevron">›</span>
-          </div>
-        </div>
-
-        <div class="menu-shortcuts-grid">
-          <button type="button" class="menu-tile" data-menu-action="profile">
-            <span class="menu-tile-icon">👤</span>
-            <strong>Profile</strong>
-            <span class="muted-sm">Your creator page</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="studio">
-            <span class="menu-tile-icon">📊</span>
-            <strong>Creator Studio</strong>
-            <span class="muted-sm">Analytics &amp; default toggle</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="earnings">
-            <span class="menu-tile-icon">💳</span>
-            <strong>Earnings &amp; Payments</strong>
-            <span class="muted-sm">Payouts &amp; history</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="messages">
-            <span class="menu-tile-icon">💬</span>
-            <strong>Messages</strong>
-            <span class="muted-sm">Direct conversations</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="community">
-            <span class="menu-tile-icon">👥</span>
-            <strong>Community</strong>
-            <span class="muted-sm">Creators &amp; people</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="saved">
-            <span class="menu-tile-icon">🔖</span>
-            <strong>Saved Posts</strong>
-            <span class="muted-sm">Bookmarked items</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="settings">
-            <span class="menu-tile-icon">⚙️</span>
-            <strong>Settings &amp; Privacy</strong>
-            <span class="muted-sm">Account &amp; visibility</span>
-          </button>
-
-          <button type="button" class="menu-tile" data-menu-action="help">
-            <span class="menu-tile-icon">❓</span>
-            <strong>Help &amp; Support</strong>
-            <span class="muted-sm">Monetization &amp; guides</span>
-          </button>
-        </div>
-
-        <button type="button" id="logout-btn" class="menu-signout-btn">
-          Log Out
-        </button>
       </div>
     </div>
 

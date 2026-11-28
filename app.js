@@ -1559,3 +1559,244 @@
   hydrateStudioFromOwnerRecords();
   setInterval(hydrateStudioFromOwnerRecords, 1000);
 })();
+
+/* XCROLL_SLIDEUP_MENU_ONLY_JS */
+(function initRedesignedSlideUpMenu() {
+  const ACCOUNTS_STORAGE_KEY = 'xcroll_saved_accounts_v1';
+
+  function getMenuModal() {
+    return document.getElementById('xcroll-menu-modal');
+  }
+
+  function getMenuSheet() {
+    return document.getElementById('xmenu-sheet');
+  }
+
+  function syncMenuIdentityAndAccounts() {
+    const nameEl = document.getElementById('profile-name');
+    const emailEl = document.getElementById('profile-email');
+    const menuNameEl = document.getElementById('menu-profile-name');
+    const menuHandleEl = document.getElementById('menu-profile-handle');
+    const menuAvatarEl = document.getElementById('menu-avatar-display');
+    const avatarUrl = localStorage.getItem('xcroll_profile_avatar_dataurl') || '';
+
+    const displayName = ((nameEl && nameEl.textContent) || 'Member').trim();
+    const handle = '@' + (displayName.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'member');
+    const email = ((emailEl && emailEl.textContent) || '').trim();
+
+    if (menuNameEl) menuNameEl.textContent = displayName;
+    if (menuHandleEl) menuHandleEl.textContent = handle;
+    if (menuAvatarEl) {
+      if (avatarUrl) {
+        menuAvatarEl.innerHTML = '<img src="' + avatarUrl + '" alt="' + displayName + '" style="width:100%;height:100%;object-fit:cover;display:block;" />';
+      } else {
+        menuAvatarEl.textContent = displayName.charAt(0).toUpperCase();
+      }
+    }
+
+    // Track real signed-in accounts in localStorage for instant switching
+    if (email && email !== 'you@example.com') {
+      try {
+        const list = JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || '[]');
+        const filtered = Array.isArray(list) ? list.filter((a) => a && a.email !== email) : [];
+        filtered.unshift({ name: displayName, handle, email });
+        localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(filtered.slice(0, 4)));
+      } catch (_) {}
+    }
+
+    const savedContainer = document.getElementById('xmenu-saved-accounts-list');
+    if (savedContainer) {
+      let accounts = [];
+      try {
+        accounts = JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || '[]');
+      } catch (_) {}
+      const others = Array.isArray(accounts) ? accounts.filter((a) => a && a.email !== email) : [];
+      savedContainer.innerHTML = others
+        .map(
+          (acc) =>
+            '<button type="button" class="xmenu-saved-acct-row" data-switch-email="' +
+            String(acc.email).replace(/"/g, '&quot;') +
+            '"><span>' +
+            String(acc.name || acc.email) +
+            ' <small style="color:var(--text-muted);">(' +
+            String(acc.handle || '') +
+            ')</small></span><span style="color:var(--lavender);font-size:0.75rem;">Switch</span></button>'
+        )
+        .join('');
+    }
+  }
+
+  function openSlideUpMenu() {
+    const modal = getMenuModal();
+    const sheet = getMenuSheet();
+    if (!modal || !sheet) return;
+    syncMenuIdentityAndAccounts();
+    const confirmBox = document.getElementById('xmenu-logout-confirm');
+    const logoutTrigger = document.getElementById('xmenu-logout-trigger');
+    if (confirmBox) confirmBox.classList.add('hidden');
+    if (logoutTrigger) logoutTrigger.classList.remove('hidden');
+
+    sheet.style.transform = '';
+    modal.classList.remove('hidden');
+    document.body.classList.add('xmenu-scroll-locked');
+    requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+    });
+  }
+
+  function closeSlideUpMenu() {
+    const modal = getMenuModal();
+    const sheet = getMenuSheet();
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    document.body.classList.remove('xmenu-scroll-locked');
+    setTimeout(() => {
+      if (!modal.classList.contains('is-open')) {
+        modal.classList.add('hidden');
+        if (sheet) sheet.style.transform = '';
+      }
+    }, 260);
+  }
+
+  // Swipe-down dismissal on the menu sheet
+  let touchStartY = 0;
+  let touchDeltaY = 0;
+  let draggingSheet = false;
+
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      const modal = getMenuModal();
+      const sheet = getMenuSheet();
+      const scrollBody = document.querySelector('#xcroll-menu-modal .xmenu-scroll-body');
+      if (!modal || modal.classList.contains('hidden') || !sheet) return;
+      if (!sheet.contains(e.target)) return;
+      if (scrollBody && scrollBody.scrollTop > 0 && !e.target.closest('#xmenu-drag-zone')) return;
+
+      touchStartY = e.touches[0].clientY;
+      touchDeltaY = 0;
+      draggingSheet = true;
+      sheet.style.transition = 'none';
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!draggingSheet) return;
+      const sheet = getMenuSheet();
+      if (!sheet) return;
+      touchDeltaY = e.touches[0].clientY - touchStartY;
+      if (touchDeltaY > 0) {
+        sheet.style.transform = 'translateY(' + touchDeltaY + 'px)';
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('touchend', () => {
+    if (!draggingSheet) return;
+    draggingSheet = false;
+    const sheet = getMenuSheet();
+    if (!sheet) return;
+    sheet.style.transition = '';
+    if (touchDeltaY > 95) {
+      closeSlideUpMenu();
+    } else {
+      sheet.style.transform = '';
+    }
+  });
+
+  // Intercept open/close & menu actions cleanly
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest('#top-menu-trigger')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openSlideUpMenu();
+        return;
+      }
+
+      if (e.target.closest('#close-menu-modal') || e.target.id === 'xcroll-menu-modal') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeSlideUpMenu();
+        return;
+      }
+
+      if (e.target.closest('#xmenu-switcher-toggle')) {
+        const drawer = document.getElementById('xmenu-switcher-drawer');
+        const btn = document.getElementById('xmenu-switcher-toggle');
+        if (drawer) {
+          const isHidden = drawer.classList.toggle('hidden');
+          if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+        }
+        return;
+      }
+
+      const switchAcctRow = e.target.closest('.xmenu-saved-acct-row[data-switch-email]');
+      if (switchAcctRow) {
+        const targetEmail = switchAcctRow.dataset.switchEmail;
+        closeSlideUpMenu();
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) logoutBtn.click();
+        setTimeout(() => {
+          const loginEmail = document.querySelector('#screen-auth input[type="email"]');
+          if (loginEmail && targetEmail) loginEmail.value = targetEmail;
+        }, 120);
+        return;
+      }
+
+      if (e.target.closest('#menu-switch-account-btn')) {
+        closeSlideUpMenu();
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) logoutBtn.click();
+        return;
+      }
+
+      if (e.target.closest('#menu-view-profile-row')) {
+        closeSlideUpMenu();
+        const topProfile = document.getElementById('top-profile-trigger');
+        if (topProfile) topProfile.click();
+        return;
+      }
+
+      if (e.target.closest('#xmenu-logout-trigger')) {
+        const confirmBox = document.getElementById('xmenu-logout-confirm');
+        const trigger = document.getElementById('xmenu-logout-trigger');
+        if (trigger) trigger.classList.add('hidden');
+        if (confirmBox) confirmBox.classList.remove('hidden');
+        return;
+      }
+
+      if (e.target.closest('#xmenu-logout-cancel')) {
+        const confirmBox = document.getElementById('xmenu-logout-confirm');
+        const trigger = document.getElementById('xmenu-logout-trigger');
+        if (confirmBox) confirmBox.classList.add('hidden');
+        if (trigger) trigger.classList.remove('hidden');
+        return;
+      }
+
+      const tile = e.target.closest('#xcroll-menu-modal .menu-tile[data-menu-action]');
+      if (tile && tile.dataset.menuAction === 'guidelines') {
+        closeSlideUpMenu();
+        const toast = document.getElementById('toast');
+        if (toast) {
+          toast.textContent = 'Community Guidelines: Share original, respectful content to stay eligible for open monetization.';
+          toast.classList.remove('hidden');
+          setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+        return;
+      }
+
+      if (tile) {
+        closeSlideUpMenu();
+      }
+    },
+    true
+  );
+
+  syncMenuIdentityAndAccounts();
+})();
