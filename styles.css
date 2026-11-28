@@ -1056,10 +1056,18 @@ input:focus, textarea:focus { border-color: var(--lavender); }
   display: none;
 }
 
-/* XCROLL_ROUND_STORIES_V1 */
+
+/* XCROLL_STORIES_UNDER_PROFILE_V2 */
+#tab-explore .page-header,
 .page-header .eyebrow,
 .page-header > div > p.muted-sm {
   display: none !important;
+}
+
+.top-stories-wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 4px 16px 2px;
 }
 
 .round-stories-strip {
@@ -1067,8 +1075,7 @@ input:focus, textarea:focus { border-color: var(--lavender); }
   align-items: flex-start;
   gap: 14px;
   overflow-x: auto;
-  padding: 6px 2px 14px;
-  margin-bottom: 6px;
+  padding: 6px 2px 10px;
   scrollbar-width: none;
 }
 
@@ -1128,7 +1135,7 @@ input:focus, textarea:focus { border-color: var(--lavender); }
 }
 
 .story-preview-card {
-  margin-bottom: 14px;
+  margin: 6px 0 12px;
 }
 
 .story-preview-top {
